@@ -77,7 +77,7 @@
       "name": "일러스타 쁘띠 동인 판매전",
       "theme": "webtoon",
       "format": "동인 창작물·굿즈 판매전",
-      "venue": "코엑스 B홀 · 월드 웹툰 페스티벌 안",
+      "venue": "코엑스 B홀",
       "address": "서울 강남구 영동대로 513",
       "lat": 37.5118242,
       "lon": 127.0591586,
@@ -85,7 +85,9 @@
       "end_date": "2026-12-06",
       "event_hours": "10:00~18:00 · 주말 이틀 운영",
       "source_name": "일러스타 페스",
-      "source_url": "https://illustar.net/notice/ZX5lozQN"
+      "source_url": "https://illustar.net/notice/OG5mLNQj",
+      "automatic_source": "illustar",
+      "verified_on": "2026-12-04"
     },
     {
       "name": "네이버웹툰 팝업 리와인드",
@@ -128,6 +130,21 @@
       "source_name": "코엑스",
       "source_url": "https://www.coex.co.kr/exhibitions/k-%ec%9d%bc%eb%9f%ac%ec%8a%a4%ed%8a%b8%eb%a0%88%ec%9d%b4%ec%85%98%ed%8e%98%ec%96%b4-%ec%84%9c%ec%9a%b8-2027/",
       "automatic_source": "coex",
+      "verified_on": "2026-12-04"
+    },
+    {
+      "name": "퍼니즘 포켓몬 : 해피 메타몽",
+      "theme": "games",
+      "format": "게임·캐릭터 팝업",
+      "venue": "서울스카이 지하 1층 정문 옆",
+      "address": "서울 송파구 올림픽로 300",
+      "lat": 37.5125091,
+      "lon": 127.1024367,
+      "start_date": "2026-12-01",
+      "end_date": "2027-02-28",
+      "source_name": "롯데월드",
+      "source_url": "https://lotteworldrecruit.tistory.com/entry/%EC%84%9C%EC%9A%B8%EC%8A%A4%EC%B9%B4%EC%9D%B4-%E2%80%98%ED%8D%BC%EB%8B%88%EC%A6%98-%ED%8F%AC%EC%BC%93%EB%AA%AC-%ED%95%B4%ED%94%BC-%EB%A9%94%ED%83%80%EB%AA%BD%E2%80%99-%EC%8A%A4%ED%86%A0%EC%96%B4-%EC%98%A4%ED%94%88%E2%80%98%EB%A9%94%ED%83%80%EB%AA%BD%E2%80%99%EC%9D%98-%EB%8B%A4%EC%96%91%ED%95%9C-%EB%B3%80%EC%8B%A0-%ED%8F%AC%EC%BC%93%EB%AA%AC-%EA%B5%BF%EC%A6%88%EB%A1%9C-%EC%86%8C%EC%9E%A5%ED%95%B4%EB%B3%BC%EA%B9%8C-%E2%80%98%EB%A9%94%ED%83%80%EB%AA%BD%E2%80%99-%EA%B5%BF%EC%A6%88%EB%B6%80%ED%84%B0-%E2%80%98%EA%B2%80%EC%9D%80-%EB%A0%88%EC%BF%A0%EC%9F%88%E2%80%99-%ED%94%BC%EA%B7%9C%EC%96%B4%EA%B9%8C%EC%A7%80-%ED%8F%AC%EC%BC%93%EB%AA%AC-%ED%8C%AC%EB%93%A4-%EC%A3%BC%EB%AA%A9",
+      "automatic_source": "lotte-popup",
       "verified_on": "2026-12-04"
     }
   ]
