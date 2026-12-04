@@ -7,9 +7,13 @@ from functools import cache
 from html import unescape
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode, urljoin, urlsplit, urlunsplit
+from urllib.parse import unquote, urlencode, urljoin, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 from urllib.robotparser import RobotFileParser
+from xml.etree.ElementTree import ParseError
+from zlib import error as CompressionError
+
+from subculture_notices import illustar_events, lotte_popups, webtoon_popups
 
 
 CATALOG = Path(__file__).resolve().parents[1] / 'site' / 'subculture-events.json'
@@ -146,10 +150,18 @@ def duex_event(page, url, today):
                 source_url=url, automatic_source='duex', verified_on=today.isoformat())
 
 
+def notice_identity(url):
+    source = urlsplit(url)
+    return source.hostname, unquote(source.path).rstrip('/'), source.query if source.hostname == 'www.webtoonscorp.com' else ''
+
+
 def match(existing, candidate):
-    if existing['address'] != candidate['address'] or title_key(existing['name']) != title_key(candidate['name']):
+    if existing['address'] != candidate['address']:
         return False
-    return existing['start_date'] <= candidate['end_date'] and candidate['start_date'] <= existing['end_date']
+    if candidate['automatic_source'] != 'duex' and notice_identity(existing['source_url']) == notice_identity(candidate['source_url']):
+        return True
+    return (title_key(existing['name']) == title_key(candidate['name']) and
+            existing['start_date'] <= candidate['end_date'] and candidate['start_date'] <= existing['end_date'])
 
 
 def merge(catalog, found, today):
@@ -159,6 +171,11 @@ def merge(catalog, found, today):
         same = next((index for index, entry in enumerate(items) if match(entry, candidate)), None)
         if same is None:
             items.append(candidate)
+            changed += 1
+        elif (candidate['automatic_source'] == 'illustar' and not items[same].get('automatic_source')
+              and items[same]['source_name'] == candidate['source_name']):
+            # 매칭된 기존 판매전은 실제 방문객용 공식 공지로 연결합니다.
+            items[same] = {**items[same], **candidate}
             changed += 1
         elif items[same].get('automatic_source') == candidate['automatic_source']:
             previous = items[same]
@@ -191,6 +208,21 @@ def main():
             succeeded += 1
         except (URLError, OSError, UnicodeError, ValueError) as error:
             print(f'덕스 일정 확인 실패 ({type(error).__name__})')
+    for label, source in (('롯데월드 소식', lotte_popups), ('네이버웹툰 보도자료', webtoon_popups)):
+        try:
+            events, scanned = source(official_page, today)
+            found.extend(events)
+            print(f'{label} {scanned}건 확인, 서울 팝업 {len(events)}건')
+            succeeded += 1
+        except (URLError, OSError, UnicodeError, ValueError, ParseError) as error:
+            print(f'{label} 확인 실패 ({type(error).__name__})')
+    try:
+        events, scanned, skipped = illustar_events(official_page, today)
+        found.extend(events)
+        print(f'일러스타 공지 {scanned}건 확인, 서울 일정 {len(events)}건, 상세 확인 실패 {skipped}건')
+        succeeded += 1
+    except (URLError, OSError, UnicodeError, ValueError, CompressionError) as error:
+        print(f'일러스타 공지 확인 실패 ({type(error).__name__})')
     if not succeeded:
         raise SystemExit('공식 일정 조회가 모두 실패했습니다. 공용 목록은 기존 자료를 사용합니다.')
     result, changed = merge(catalog, found, today)
