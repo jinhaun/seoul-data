@@ -146,6 +146,54 @@
       "source_url": "https://lotteworldrecruit.tistory.com/entry/%EC%84%9C%EC%9A%B8%EC%8A%A4%EC%B9%B4%EC%9D%B4-%E2%80%98%ED%8D%BC%EB%8B%88%EC%A6%98-%ED%8F%AC%EC%BC%93%EB%AA%AC-%ED%95%B4%ED%94%BC-%EB%A9%94%ED%83%80%EB%AA%BD%E2%80%99-%EC%8A%A4%ED%86%A0%EC%96%B4-%EC%98%A4%ED%94%88%E2%80%98%EB%A9%94%ED%83%80%EB%AA%BD%E2%80%99%EC%9D%98-%EB%8B%A4%EC%96%91%ED%95%9C-%EB%B3%80%EC%8B%A0-%ED%8F%AC%EC%BC%93%EB%AA%AC-%EA%B5%BF%EC%A6%88%EB%A1%9C-%EC%86%8C%EC%9E%A5%ED%95%B4%EB%B3%BC%EA%B9%8C-%E2%80%98%EB%A9%94%ED%83%80%EB%AA%BD%E2%80%99-%EA%B5%BF%EC%A6%88%EB%B6%80%ED%84%B0-%E2%80%98%EA%B2%80%EC%9D%80-%EB%A0%88%EC%BF%A0%EC%9F%88%E2%80%99-%ED%94%BC%EA%B7%9C%EC%96%B4%EA%B9%8C%EC%A7%80-%ED%8F%AC%EC%BC%93%EB%AA%AC-%ED%8C%AC%EB%93%A4-%EC%A3%BC%EB%AA%A9",
       "automatic_source": "lotte-popup",
       "verified_on": "2026-12-04"
+    },
+    {
+      "name": "무민 팝업스토어",
+      "theme": "animation",
+      "format": "애니·캐릭터 팝업",
+      "venue": "더현대 서울 지하2층 POP-UP@CENTRAL",
+      "address": "서울 영등포구 여의대로 108",
+      "lat": 37.5258721,
+      "lon": 126.9284461,
+      "start_date": "2026-12-03",
+      "end_date": "2026-12-16",
+      "source_name": "더현대 서울",
+      "source_url": "https://thehyundaiseoul.ehyundai.com/issue-diary/9db7472a-3d4d-4f61-a47e-8632953cc4cd",
+      "automatic_source": "hyundai-popup",
+      "verified_on": "2026-12-04",
+      "source_item": "70ef71bc-6e86-4066-90f3-65cd2f55d000"
+    },
+    {
+      "name": "성수 TCG 카드게임 팝업",
+      "theme": "games",
+      "format": "게임·캐릭터 팝업",
+      "venue": "팝콘D스퀘어 성수 5층",
+      "address": "서울 성동구 연무장길 37-29",
+      "lat": 37.5436664,
+      "lon": 127.0537387,
+      "start_date": "2026-11-12",
+      "end_date": "2026-12-12",
+      "source_name": "대원미디어 팝콘D플레이",
+      "source_url": "https://www.popcondplay.com/reserve/view/116",
+      "automatic_source": "daewon-popup",
+      "verified_on": "2026-12-04",
+      "admission": "오후 1시 전 사전 예약 · 이후 현장 입장"
+    },
+    {
+      "name": "치이카와 클리닉 팝업스토어",
+      "theme": "animation",
+      "format": "애니·캐릭터 팝업",
+      "venue": "더현대 서울 5층 웨이브 서울",
+      "address": "서울 영등포구 여의대로 108",
+      "lat": 37.5258721,
+      "lon": 126.9284461,
+      "start_date": "2026-11-27",
+      "end_date": "2027-01-10",
+      "source_name": "대원미디어 팝콘D플레이",
+      "source_url": "https://www.popcondplay.com/reserve/view/121",
+      "automatic_source": "daewon-popup",
+      "verified_on": "2026-12-04",
+      "admission": "사전 예약 필요 · 회차별 입장 일정은 공식 공지 확인"
     }
   ]
 }
