@@ -13,6 +13,7 @@ from urllib.robotparser import RobotFileParser
 from xml.etree.ElementTree import ParseError
 from zlib import error as CompressionError
 
+from subculture_area_popups import daewon_popups, hyundai_popups
 from subculture_notices import illustar_events, lotte_popups, webtoon_popups
 
 
@@ -158,8 +159,13 @@ def notice_identity(url):
 def match(existing, candidate):
     if existing['address'] != candidate['address']:
         return False
-    if candidate['automatic_source'] != 'duex' and notice_identity(existing['source_url']) == notice_identity(candidate['source_url']):
-        return True
+    shared_notice = notice_identity(existing['source_url']) == notice_identity(candidate['source_url'])
+    if shared_notice and candidate['automatic_source'] != 'duex':
+        if item := candidate.get('source_item'):
+            if item == existing.get('source_item'):
+                return True
+        else:
+            return True
     return (title_key(existing['name']) == title_key(candidate['name']) and
             existing['start_date'] <= candidate['end_date'] and candidate['start_date'] <= existing['end_date'])
 
@@ -215,6 +221,14 @@ def main():
             print(f'{label} {scanned}건 확인, 서울 팝업 {len(events)}건')
             succeeded += 1
         except (URLError, OSError, UnicodeError, ValueError, ParseError) as error:
+            print(f'{label} 확인 실패 ({type(error).__name__})')
+    for label, source in (('더현대 서울 팝업 일정', hyundai_popups), ('대원미디어 팝콘D플레이', daewon_popups)):
+        try:
+            events, scanned, skipped = source(official_page, today)
+            found.extend(events)
+            print(f'{label} {scanned}건 확인, 서울 팝업 {len(events)}건, 상세 확인 실패 {skipped}건')
+            succeeded += 1
+        except (URLError, OSError, UnicodeError, ValueError) as error:
             print(f'{label} 확인 실패 ({type(error).__name__})')
     try:
         events, scanned, skipped = illustar_events(official_page, today)
