@@ -179,6 +179,17 @@ footer{padding:0 16px 30px;color:var(--muted);font-size:11.5px;font-weight:700;l
 .history-quick-summary{margin:8px 0 16px;padding:12px 14px;border-left:3px solid var(--teal);background:var(--teal-soft);font-size:14px;line-height:1.8;font-weight:800}
 @media(max-width:650px){.visit-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.visit-presets>span{grid-column:1/-1}.visit-presets button{padding:9px}.history-timeline{padding:12px}.history-hour-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}.history-time-controls output{font-size:16px}.history-time-controls .btn{padding:8px}.history-ranking ol{grid-template-columns:1fr}.history-date-controls label{max-width:none;flex-basis:100%}.history-ranking .visit-table-head label{width:100%}.history-ranking select{width:75%}.visit-coverage{padding:10px 12px}}
 </style>
+<style>
+  .subculture-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .subculture-actions button{min-height:44px;padding:4px 18px;border:1px solid var(--line,#dce3df);border-radius:10px;background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer}
+  .subculture-actions button[aria-pressed=true]{background:#e0efe8;border-color:#46765f;color:#214c38;font-weight:700}
+  .subculture-status{color:var(--muted);font-size:.875rem;margin:10px 0}
+  #subcultureList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:10px}
+  #subcultureList article{min-width:0;padding:13px;border:1px solid var(--line,#dce3df);border-radius:10px;overflow-wrap:anywhere}
+  #subcultureList h4{margin:6px 0;font-size:1rem}
+  #subcultureList p{margin:4px 0;color:var(--muted);font-size:.875rem}
+  #subcultureList a{display:inline-flex;align-items:center;min-height:44px;color:#285e47;text-decoration:underline;text-underline-offset:3px}
+</style>
 </head>
 <body>
 <div class="app">
@@ -191,6 +202,7 @@ footer{padding:0 16px 30px;color:var(--muted);font-size:11.5px;font-weight:700;l
       <a href="#foreigner"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>외국인</a>
       <a href="#sky"><svg viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>하늘길</a>
       <a href="#events"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>오늘의 행사<span class="badge" id="evBadge"></span></a>
+      <a href="#subculture"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6m-6 6h6"/></svg>서브컬처 행사</a>
       <a href="#fx"><svg viewBox="0 0 24 24"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>환율·숙소</a>
       <a href="#log"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>수집 기록</a>
     </nav>
@@ -286,6 +298,18 @@ footer{padding:0 16px 30px;color:var(--muted);font-size:11.5px;font-weight:700;l
       <article class="card full" id="events">
         <div class="card-h"><div><h3>오늘의 행사</h3><p id="evSub">서울시 공식 자료 중 사람이 몰리는 행사만 골랐어요.</p></div><span class="chip" id="evChip"></span></div>
         <div class="card-b"><div class="events" id="evList"></div><button class="more" id="evMore" hidden>행사 더 보기</button></div>
+      </article>
+
+      <article class="card full" id="subculture" aria-labelledby="subcultureTitle">
+        <div class="card-h"><div><h3 id="subcultureTitle">서브컬처 행사</h3><p>애니메이션·게임·웹툰·동인·팝업 일정</p></div></div>
+        <div class="card-b">
+          <div class="subculture-actions" role="group" aria-label="행사 기간">
+            <button type="button" data-subculture-period="today" aria-pressed="true">오늘</button>
+            <button type="button" data-subculture-period="upcoming" aria-pressed="false">예정</button>
+          </div>
+          <p id="subcultureStatus" class="subculture-status" role="status">행사 목록을 불러오고 있어요.</p>
+          <div class="events" id="subcultureList"></div>
+        </div>
       </article>
 
       <article class="card full" id="fx">
@@ -507,5 +531,6 @@ fetch('site/seoul_gu.geojson').then(r => r.json()).then(g => { window.GU = g; })
   .catch(e => { $('headline').textContent = '자료를 불러오지 못했어요.'; console.error(e); });
 </script>
 <script src="site/visit-patterns.js?v=20261126-periods" defer></script>
+<script src="site/subculture-events.js?v=20261204" defer></script>
 </body>
 </html>

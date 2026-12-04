@@ -1,0 +1,42 @@
+name: 서울 서브컬처 행사 수집
+
+on:
+  schedule:
+    - cron: '23 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-commit
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: 공식 일정에서 서울 행사 확인
+        run: python3 scripts/collect_subculture.py
+      - name: 공용 행사 목록 반영
+        shell: bash
+        run: |
+          git add site/subculture-events.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m '서브컬처 행사 갱신'
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            if test -d .git/rebase-merge || test -d .git/rebase-apply; then
+              git rebase --abort
+              echo '공용 행사 목록에 동시 수정이 있어 다음 수집에서 다시 시도합니다.'
+              exit 1
+            fi
+            sleep 5
+          done
+          exit 1
