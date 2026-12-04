@@ -22,7 +22,7 @@
       "format": "제작 자료 전시",
       "venue": "그라운드시소 이스트 · 이스트폴 2층",
       "address": "서울 광진구 아차산로 402",
-      "lat": 37.5366100,
+      "lat": 37.53661,
       "lon": 127.0878457,
       "start_date": "2026-12-18",
       "end_date": "2027-03-17",
@@ -93,7 +93,7 @@
       "format": "웹툰 굿즈 팝업",
       "venue": "스타필드 코엑스몰 지하 1층",
       "address": "서울 강남구 영동대로 513",
-      "lat": 37.5129230,
+      "lat": 37.512923,
       "lon": 127.0581324,
       "start_date": "2026-12-02",
       "end_date": "2026-12-06",
@@ -114,6 +114,21 @@
       "admission": "유료 전시",
       "source_name": "코엑스",
       "source_url": "https://www.coex.co.kr/exhibitions/서울일러스트레이션페어v-22/"
+    },
+    {
+      "name": "K-일러스트레이션페어 서울 2027",
+      "theme": "webtoon",
+      "format": "전시·행사",
+      "venue": "코엑스 Hall D",
+      "address": "서울 강남구 영동대로 513",
+      "lat": 37.5118242,
+      "lon": 127.0591586,
+      "start_date": "2027-01-28",
+      "end_date": "2027-01-31",
+      "source_name": "코엑스",
+      "source_url": "https://www.coex.co.kr/exhibitions/k-%ec%9d%bc%eb%9f%ac%ec%8a%a4%ed%8a%b8%eb%a0%88%ec%9d%b4%ec%85%98%ed%8e%98%ec%96%b4-%ec%84%9c%ec%9a%b8-2027/",
+      "automatic_source": "coex",
+      "verified_on": "2026-12-04"
     }
   ]
 }
