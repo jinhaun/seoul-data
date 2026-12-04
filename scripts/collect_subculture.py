@@ -15,6 +15,7 @@ from zlib import error as CompressionError
 
 from subculture_area_popups import daewon_popups, hyundai_popups
 from subculture_notices import illustar_events, lotte_popups, webtoon_popups
+from subculture_venue_notices import animate_popups, daewon_yongsan_popups, moaeku_popups
 
 
 CATALOG = Path(__file__).resolve().parents[1] / 'site' / 'subculture-events.json'
@@ -153,7 +154,8 @@ def duex_event(page, url, today):
 
 def notice_identity(url):
     source = urlsplit(url)
-    return source.hostname, unquote(source.path).rstrip('/'), source.query if source.hostname == 'www.webtoonscorp.com' else ''
+    query = source.query if source.hostname in ('www.webtoonscorp.com', 'www.animate-onlineshop.co.kr', 'moaeku.co.kr') else ''
+    return source.hostname, unquote(source.path).rstrip('/'), query
 
 
 def match(existing, candidate):
@@ -222,7 +224,13 @@ def main():
             succeeded += 1
         except (URLError, OSError, UnicodeError, ValueError, ParseError) as error:
             print(f'{label} 확인 실패 ({type(error).__name__})')
-    for label, source in (('더현대 서울 팝업 일정', hyundai_popups), ('대원미디어 팝콘D플레이', daewon_popups)):
+    for label, source in (
+        ('더현대 서울 팝업 일정', hyundai_popups),
+        ('대원미디어 팝콘D플레이', daewon_popups),
+        ('애니메이트 홍대 행사 공지', animate_popups),
+        ('팝콘D스퀘어 용산 공지', daewon_yongsan_popups),
+        ('모애쿠 용산 팝업 공지', moaeku_popups),
+    ):
         try:
             events, scanned, skipped = source(official_page, today)
             found.extend(events)

@@ -13,9 +13,9 @@ HYUNDAI = 'https://thehyundaiseoul.ehyundai.com'
 DAEWON = 'https://www.popcondplay.com'
 THEME_FORMAT = {'animation': '애니·캐릭터 팝업', 'games': '게임·캐릭터 팝업', 'webtoon': '웹툰·만화 팝업'}
 THEME_PATTERNS = (
-    ('webtoon', r'웹툰|동인|원작\s*만화|카카오페이지|리디북스'),
-    ('games', r'(?:카드|보드)\s*게임|게임\s*(?:팝업|체험|캐릭터|굿즈)|\bTCG\b|닌텐도|포켓몬|다마고치|쿠키런|로블록스|라이엇|블리자드|넥슨'),
-    ('animation', r'애니메이션|애니메이트|치이카와|chiikawa|무민|\bmoomin\b|디즈니|산리오|지브리|짱구|주술회전'),
+    ('webtoon', r'웹툰|동인|원작\s*만화|카카오페이지|리디북스|슬램덩크|화산귀환|향기로운 꽃은 늠름하게 핀다'),
+    ('games', r'(?:카드|보드)\s*게임|게임\s*(?:팝업|체험|캐릭터|굿즈)|\bTCG\b|닌텐도|포켓몬|다마고치|쿠키런|로블록스|라이엇|블리자드|넥슨|닌텐도|용과 같이'),
+    ('animation', r'애니메이션|애니메이트|치이카와|chiikawa|무민|\bmoomin\b|디즈니|산리오|지브리|짱구|주술회전|하이큐|에일리언 스테이지'),
 )
 DATE_DIGITS = re.compile(r'(?<![\d.])(?:(20\d{2})[./-]\s*)?(\d{1,2})[./-]\s*(\d{1,2})(?![\d.])')
 HYUNDAI_LOCATION = re.compile(r'^더현대\s*서울\s*(?!외|등|및)(?:((?:지하\s*)?\d{1,2}\s*층|B?\d{1,2}\s*F)(.*))?$', re.I)
@@ -121,6 +121,8 @@ def daewon_place(location, lines):
             return '더현대 서울', '더현대 서울'
         floor = re.sub(r'^(B?)(\d{1,2})\s*F$', lambda m: f'{"지하 " if m[1] else ""}{m[2]}층', place[1], flags=re.I)
         return '더현대 서울', f'더현대 서울 {floor}{place[2]}'
+    if re.fullmatch(r'(?:용산\s*아이파크몰|아이파크몰\s*용산(?:점)?)(?:[ ·,]+.{1,55})?', location) and '고척' not in location:
+        return '아이파크몰 용산점', location
     if SEONGSU_LOCATION.fullmatch(location):
         for line in lines:
             match = re.search(r'(팝콘\s*D\s*스퀘어\s*성수(?:점)?(?:\s+\d{1,2}\s*층)?)\s+서울(?:특별시)?\s+성동구\s+연무장길\s+37-29(?![\d-])', line, re.I)
