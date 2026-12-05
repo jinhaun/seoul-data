@@ -10,6 +10,7 @@ from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from urllib.error import HTTPError
+from http.client import HTTPException
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from zipfile import BadZipFile, ZipFile
@@ -28,6 +29,10 @@ class CollectionError(Exception):
     """화면과 실행 기록에 표시할 수 있는 설명입니다."""
 
 
+class TourismAccessError(CollectionError):
+    """관광공사 자료의 접근 권한이 없습니다."""
+
+
 def download(url, *, form=None, limit=16_000_000, referer=None):
     headers = {"User-Agent": "SeoulData/1.0"}
     if referer:
@@ -38,9 +43,12 @@ def download(url, *, form=None, limit=16_000_000, referer=None):
             payload = response.read(limit + 1)
     except HTTPError as error:
         if error.code in {401, 403} and url.startswith(TOUR_ENDPOINT):
-            raise CollectionError("관광공사 자료의 이용 승인을 확인해 주세요.") from None
+            raise TourismAccessError("관광공사 자료의 이용 승인을 확인해 주세요.") from None
         raise CollectionError(f"제공처가 요청에 응답하지 않았습니다. 상태 {error.code}") from None
-    except OSError:
+    except (OSError, HTTPException) as error:
+        cause = getattr(error, "reason", error)
+        if isinstance(cause, TimeoutError):
+            raise CollectionError("제공처 응답 시간이 초과됐습니다.") from None
         raise CollectionError("제공처에 연결할 수 없었습니다.") from None
     if len(payload) > limit:
         raise CollectionError("받은 파일의 용량이 예상 범위를 벗어났습니다.")
@@ -112,7 +120,7 @@ def tour_page(endpoint, key, first, last, page):
         header = response.get("header", response)
         code = str(header.get("resultCode", "")).lstrip("0")
         if code in AUTH_CODES:
-            raise CollectionError("관광공사 자료의 이용 승인을 확인해 주세요.")
+            raise TourismAccessError("관광공사 자료의 이용 승인을 확인해 주세요.")
         if code == "3":
             return [], 0
         if code or not ("resultCode" in header and "body" in response):
@@ -126,7 +134,7 @@ def tour_page(endpoint, key, first, last, page):
     except (ValueError, TypeError, AttributeError, KeyError):
         # 공공데이터포털은 JSON을 요청해도 인증 오류를 XML로 보낼 수 있습니다.
         if any(f"<returnReasonCode>{code}</returnReasonCode>".encode() in payload for code in AUTH_CODES):
-            raise CollectionError("관광공사 자료의 이용 승인을 확인해 주세요.") from None
+            raise TourismAccessError("관광공사 자료의 이용 승인을 확인해 주세요.") from None
         raise CollectionError("관광공사에서 방문자 자료를 받지 못했습니다.") from None
 
 
@@ -162,31 +170,80 @@ def parse_tour(rows, metro, first, last):
             yield (day.isoformat(), code, name, kind, count)
 
 
-def collect_tour(key, today):
-    if not key:
-        raise CollectionError("공공데이터포털 자동 조회 인증이 필요합니다.")
+def tour_ranges(today):
+    """최근 공개 가능일을 먼저 확인한 뒤 빠진 날짜를 짧게 나눠 조회합니다."""
+    first_month = today.replace(day=1)
+    month_ends = []
+    for _ in range(3):
+        month_end = first_month - timedelta(days=1)
+        month_ends.append(month_end)
+        first_month = month_end.replace(day=1)
+
+    priority = list(dict.fromkeys([today - timedelta(days=4), *month_ends]))
+    for day in priority:
+        yield day, day
+
+    day = today - timedelta(days=1)
+    earliest = today - timedelta(days=76)
+    while day >= earliest:
+        if day in priority:
+            day -= timedelta(days=1)
+            continue
+        last = day
+        while day > earliest and last - day < timedelta(days=2) and day - timedelta(days=1) not in priority:
+            day -= timedelta(days=1)
+        yield day, last
+        day -= timedelta(days=1)
+
+
+def complete_tour_window(key, first, last):
     groups = defaultdict(dict)
     conflicts = set()
-    since = today - timedelta(days=76)
-    until = today - timedelta(days=1)
-    for offset in range(0, 76, 7):
-        first = since + timedelta(days=offset)
-        last = min(first + timedelta(days=6), until)
-        for endpoint, metro in (("metcoRegnVisitrDDList", True), ("locgoRegnVisitrDDList", False)):
+    for endpoint, metro in (("metcoRegnVisitrDDList", True), ("locgoRegnVisitrDDList", False)):
+        try:
             for row in parse_tour(tour_rows(endpoint, key, first, last), metro, first, last):
                 day, code, _, kind, _ = row
                 group = groups[day, kind]
                 if code in group and group[code] != row:
                     conflicts.add((day, kind))
                 group[code] = row
-    complete = {
+        except TourismAccessError:
+            raise
+        except CollectionError as error:
+            region = "서울시" if metro else "자치구"
+            raise CollectionError(f"{region} · {error}") from None
+    return {
         (day, kind): [group[code] for code in sorted(group)]
         for (day, kind), group in groups.items()
         if len(group) == 26 and "11" in group and (day, kind) not in conflicts
     }
-    if not complete:
+
+
+def collect_tour(key, today, destination):
+    if not key:
+        raise TourismAccessError("공공데이터포털 자동 조회 인증이 필요합니다.")
+    failures = []
+    complete_count = 0
+    for first, last in tour_ranges(today):
+        try:
+            counts = complete_tour_window(key, first, last)
+        except TourismAccessError:
+            raise
+        except CollectionError as error:
+            failures.append(str(error))
+            print(f"관광공사 {first}~{last} · {error}", flush=True)
+            if len(failures) >= 3 and not complete_count:
+                raise CollectionError(f"관광공사 조회가 거듭 실패했습니다. {failures[-1]}") from None
+            if len(failures) >= 6:
+                break
+            continue
+        for (day, kind), rows in sorted(counts.items()):
+            write_csv(destination / kind / f"{day}.csv", CSV_FIELDS, rows)
+        complete_count += len(counts)
+        print(f"관광공사 {first}~{last} · 완전한 자료 {len(counts)}건", flush=True)
+    if not complete_count:
         raise CollectionError("서울시와 25개 자치구가 모두 있는 방문자 자료가 아직 없습니다.")
-    return complete
+    return complete_count, len(failures)
 
 
 def write_changed(path, contents):
@@ -249,10 +306,10 @@ def main():
             print(f"서울 생활인구 {day} · {error}")
     if not args.grid_only:
         try:
-            counts = collect_tour(os.environ.get("DATA_GO_KR_KEY", "").strip(), today)
-            for (day, kind), rows in sorted(counts.items()):
-                write_csv(visitation / kind / f"{day}.csv", CSV_FIELDS, rows)
-            print(f"관광공사 방문자 자료 {len(counts)}일·구분")
+            total, failures = collect_tour(os.environ.get("DATA_GO_KR_KEY", "").strip(), today, visitation)
+            if failures:
+                tour_error = "일부 날짜의 자료는 제공처 응답 뒤 다시 확인합니다."
+            print(f"관광공사 방문자 자료 {total}일·구분")
         except CollectionError as error:
             tour_error = str(error)
             print(f"관광공사 · {error}")
