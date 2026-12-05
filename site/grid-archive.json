@@ -1,0 +1,62 @@
+{
+  "2023-01": {
+    "bytes": 466826999,
+    "days": 31,
+    "url": "https://github.com/jinhaun/seoul-data/releases/download/grid-archive-2023/250_LOCAL_RESD_202301.zip"
+  },
+  "2023-02": {
+    "bytes": 425011461,
+    "days": 28,
+    "url": "https://github.com/jinhaun/seoul-data/releases/download/grid-archive-2023/250_LOCAL_RESD_202302.zip"
+  },
+  "2023-03": {
+    "bytes": 470331966,
+    "days": 31,
+    "url": "https://github.com/jinhaun/seoul-data/releases/download/grid-archive-2023/250_LOCAL_RESD_202303.zip"
+  },
+  "2023-04": {
+    "bytes": 455840255,
+    "days": 30,
+    "url": "https://github.com/jinhaun/seoul-data/releases/download/grid-archive-2023/250_LOCAL_RESD_202304.zip"
+  },
+  "2023-05": {
+    "bytes": 468299187,
+    "days": 31,
+    "url": "https://github.com/jinhaun/seoul-data/releases/download/grid-archive-2023/250_LOCAL_RESD_202305.zip"
+  },
+  "2023-06": {
+    "bytes": 454052325,
+    "days": 30,
+    "url": "https://github.com/jinhaun/seoul-data/releases/download/grid-archive-2023/250_LOCAL_RESD_202306.zip"
+  },
+  "2023-07": {
+    "bytes": 469878594,
+    "days": 31,
+    "url": "https://github.com/jinhaun/seoul-data/releases/download/grid-archive-2023/250_LOCAL_RESD_202307.zip"
+  },
+  "2023-08": {
+    "bytes": 470548929,
+    "days": 31,
+    "url": "https://github.com/jinhaun/seoul-data/releases/download/grid-archive-2023/250_LOCAL_RESD_202308.zip"
+  },
+  "2023-09": {
+    "bytes": 456709184,
+    "days": 30,
+    "url": "https://github.com/jinhaun/seoul-data/releases/download/grid-archive-2023/250_LOCAL_RESD_202309.zip"
+  },
+  "2023-10": {
+    "bytes": 472567239,
+    "days": 31,
+    "url": "https://github.com/jinhaun/seoul-data/releases/download/grid-archive-2023/250_LOCAL_RESD_202310.zip"
+  },
+  "2023-11": {
+    "bytes": 457976473,
+    "days": 30,
+    "url": "https://github.com/jinhaun/seoul-data/releases/download/grid-archive-2023/250_LOCAL_RESD_202311.zip"
+  },
+  "2023-12": {
+    "bytes": 473526781,
+    "days": 31,
+    "url": "https://github.com/jinhaun/seoul-data/releases/download/grid-archive-2023/250_LOCAL_RESD_202312.zip"
+  }
+}
