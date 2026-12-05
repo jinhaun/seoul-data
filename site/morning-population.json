@@ -8,11 +8,11 @@
     "raw": "https://github.com/jinhaun/seoul-data/releases/download/grid-2026-12/seoul-grid-2026-12-01.zip"
   },
   "domestic": {
-    "error": "관광공사 자료의 이용 승인을 확인해 주세요.",
+    "error": "제공처에 연결할 수 없었습니다.",
     "source": "https://www.data.go.kr/data/15101972/openapi.do"
   },
   "foreign": {
-    "error": "관광공사 자료의 이용 승인을 확인해 주세요.",
+    "error": "제공처에 연결할 수 없었습니다.",
     "source": "https://www.data.go.kr/data/15101972/openapi.do"
   }
 }
