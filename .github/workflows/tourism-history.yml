@@ -1,4 +1,4 @@
-name: 서울 관광 방문자 과거 자료 확인
+name: 서울 관광 방문자 월별 과거 자료
 
 on:
   workflow_dispatch:
@@ -6,62 +6,53 @@ on:
     branches: [main]
     paths:
       - .github/workflows/tourism-history.yml
+      - scripts/build_tourism_history.py
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: seoul-tourism-history
+  cancel-in-progress: false
 
 jobs:
-  probe:
+  archive:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
-    env:
-      DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: scripts
-      - name: 2020년 1월 조회와 페이지 크기 확인
+          ref: main
+          sparse-checkout: |
+            scripts
+            site
+            data/morning-population/visitor-months
+      - name: 관광공사 과거 자료 검산 및 월별 파일 생성
+        id: collect
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: |
-          python3 - <<'PY'
-          import json, os, sys
-          from collections import Counter
-          from concurrent.futures import ThreadPoolExecutor
-          from datetime import date
-          from urllib.parse import urlencode
-          sys.path.insert(0, 'scripts')
-          import collect_morning_population as m
-
-          cases = [
-              ('2020-01-01', '2020-01-01', 1000, True),
-              ('2020-01-01', '2020-01-01', 1000, False),
-              ('2020-01-01', '2020-01-31', 10000, True),
-              ('2020-01-01', '2020-01-31', 10000, False),
-              ('2020-01-01', '2020-01-15', 5000, False),
-              ('2026-10-01', '2026-10-31', 10000, False),
-          ]
-
-          def probe(case):
-              first, last, size, metro = case
-              name = '광역' if metro else '자치구'
-              endpoint = 'metcoRegnVisitrDDList' if metro else 'locgoRegnVisitrDDList'
-              params = urlencode(dict(serviceKey=os.environ['DATA_GO_KR_KEY'].strip(), MobileOS='ETC',
-                  MobileApp='SeoulData', _type='json', startYmd=first.replace('-',''), endYmd=last.replace('-',''),
-                  numOfRows=size, pageNo=1))
-              try:
-                  payload = m.download(m.TOUR_ENDPOINT + endpoint + '?' + params)
-                  outer = json.loads(payload)
-                  response = outer.get('response', outer)
-                  header = response.get('header', response)
-                  body = response.get('body') or {}
-                  rows = (body.get('items') or {}).get('item') or []
-                  if isinstance(rows, dict):
-                      rows = [rows]
-                  seoul = Counter(row[3] for row in m.parse_tour(rows, metro, date.fromisoformat(first), date.fromisoformat(last)))
-                  print(f'{name} {first}~{last} 페이지 {size}: 코드 {header.get("resultCode")} 전체 {body.get("totalCount")} 첫 페이지 {len(rows)} 서울 {dict(seoul)}', flush=True)
-              except (m.CollectionError, ValueError, AttributeError, OSError) as error:
-                  detail = str(error) if isinstance(error, m.CollectionError) else error.__class__.__name__
-                  print(f'{name} {first}~{last} 페이지 {size}: {detail}', flush=True)
-
-          with ThreadPoolExecutor(max_workers=3) as pool:
-              list(pool.map(probe, cases))
-          PY
+          result=0
+          python3 scripts/build_tourism_history.py || result=$?
+          test -f site/tourism-history.json
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+      - name: 월별 파일을 데이터 정리사이트에 반영
+        run: |
+          git add -- index.html data/morning-population/visitor-months site/tourism-history.html site/tourism-history.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m '서울 관광 방문자 월별 과거 자료 공개'
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            if test -d .git/rebase-merge || test -d .git/rebase-apply; then
+              git rebase --abort
+              exit 1
+            fi
+            sleep 5
+          done
+          exit 1
+      - name: 내려받지 못한 달 확인
+        env:
+          RESULT: ${{ steps.collect.outputs.result }}
+        run: test "$RESULT" = 0

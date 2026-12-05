@@ -107,11 +107,11 @@ def collect_grid(day):
     )
 
 
-def tour_page(endpoint, key, first, last, page):
+def tour_page(endpoint, key, first, last, page, page_size=1000):
     query = urlencode({
         "serviceKey": key, "MobileOS": "ETC", "MobileApp": "SeoulData", "_type": "json",
         "startYmd": first.strftime("%Y%m%d"), "endYmd": last.strftime("%Y%m%d"),
-        "numOfRows": 1000, "pageNo": page,
+        "numOfRows": page_size, "pageNo": page,
     })
     payload = download(TOUR_ENDPOINT + endpoint + "?" + query)
     try:
@@ -138,11 +138,11 @@ def tour_page(endpoint, key, first, last, page):
         raise CollectionError("관광공사에서 방문자 자료를 받지 못했습니다.") from None
 
 
-def tour_rows(endpoint, key, first, last):
+def tour_rows(endpoint, key, first, last, page_size=1000):
     page = 1
     received = 0
     while True:
-        rows, total = tour_page(endpoint, key, first, last, page)
+        rows, total = tour_page(endpoint, key, first, last, page, page_size)
         received += len(rows)
         yield from rows
         if received >= total:
@@ -196,12 +196,12 @@ def tour_ranges(today):
         day -= timedelta(days=1)
 
 
-def complete_tour_window(key, first, last):
+def complete_tour_window(key, first, last, page_size=1000):
     groups = defaultdict(dict)
     conflicts = set()
     for endpoint, metro in (("metcoRegnVisitrDDList", True), ("locgoRegnVisitrDDList", False)):
         try:
-            for row in parse_tour(tour_rows(endpoint, key, first, last), metro, first, last):
+            for row in parse_tour(tour_rows(endpoint, key, first, last, page_size), metro, first, last):
                 day, code, _, kind, _ = row
                 group = groups[day, kind]
                 if code in group and group[code] != row:
