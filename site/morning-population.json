@@ -8,11 +8,15 @@
     "raw": "https://github.com/jinhaun/seoul-data/releases/download/grid-2026-12/seoul-grid-2026-12-01.zip"
   },
   "domestic": {
-    "error": "제공처에 연결할 수 없었습니다.",
-    "source": "https://www.data.go.kr/data/15101972/openapi.do"
+    "error": null,
+    "source": "https://www.data.go.kr/data/15101972/openapi.do",
+    "date": "2026-11-05",
+    "csv": "data/morning-population/visitors/domestic/2026-11-05.csv"
   },
   "foreign": {
-    "error": "제공처에 연결할 수 없었습니다.",
-    "source": "https://www.data.go.kr/data/15101972/openapi.do"
+    "error": null,
+    "source": "https://www.data.go.kr/data/15101972/openapi.do",
+    "date": "2026-11-05",
+    "csv": "data/morning-population/visitors/foreign/2026-11-05.csv"
   }
 }
