@@ -8,13 +8,13 @@
     "raw": "https://github.com/jinhaun/seoul-data/releases/download/grid-2026-12/seoul-grid-2026-12-01.zip"
   },
   "domestic": {
-    "error": null,
+    "error": "일부 날짜의 자료는 제공처 응답 뒤 다시 확인합니다.",
     "source": "https://www.data.go.kr/data/15101972/openapi.do",
     "date": "2026-11-05",
     "csv": "data/morning-population/visitors/domestic/2026-11-05.csv"
   },
   "foreign": {
-    "error": null,
+    "error": "일부 날짜의 자료는 제공처 응답 뒤 다시 확인합니다.",
     "source": "https://www.data.go.kr/data/15101972/openapi.do",
     "date": "2026-11-05",
     "csv": "data/morning-population/visitors/foreign/2026-11-05.csv"
