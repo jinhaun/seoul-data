@@ -1,0 +1,18 @@
+{
+  "checked": "2026-12-05",
+  "grid": {
+    "error": null,
+    "source": "https://data.seoul.go.kr/dataList/OA-22784/S/1/datasetView.do",
+    "date": "2026-12-01",
+    "csv": "data/morning-population/grid/2026-12-01.csv",
+    "raw": "https://github.com/jinhaun/seoul-data/releases/download/grid-2026-12/seoul-grid-2026-12-01.zip"
+  },
+  "domestic": {
+    "error": "관광공사 자료의 이용 승인을 확인해 주세요.",
+    "source": "https://www.data.go.kr/data/15101972/openapi.do"
+  },
+  "foreign": {
+    "error": "관광공사 자료의 이용 승인을 확인해 주세요.",
+    "source": "https://www.data.go.kr/data/15101972/openapi.do"
+  }
+}
