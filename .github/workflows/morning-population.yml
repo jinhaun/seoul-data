@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - .github/workflows/morning-population.yml
+      - scripts/collect_morning_population.py
 
 permissions:
   contents: write
