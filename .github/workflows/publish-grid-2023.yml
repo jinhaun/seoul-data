@@ -1,0 +1,82 @@
+name: 서울 생활인구 2023년 월별 원본 공개
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/publish-grid-2023.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: grid-archive-2023
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - run: python3 scripts/publish_grid_2023.py prepare
+
+  upload:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    strategy:
+      max-parallel: 2
+      fail-fast: false
+      matrix:
+        months:
+          - '202301 202302 202303'
+          - '202304 202305 202306'
+          - '202307 202308 202309'
+          - '202310 202311 202312'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - name: 서울시 원본을 받아 검산하고 공개 보관
+        env:
+          ARCHIVE_MONTHS: ${{ matrix.months }}
+        run: python3 scripts/publish_grid_2023.py upload $ARCHIVE_MONTHS
+
+  index:
+    needs: upload
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            scripts
+            site
+      - run: python3 scripts/publish_grid_2023.py index
+      - name: 월별 내려받기 목록을 사이트에 반영
+        run: |
+          git add -- index.html site/grid-archive.html site/grid-archive.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m '서울 생활인구 2023년 월별 원본 내려받기 공개'
+          for attempt in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            if test -d .git/rebase-merge || test -d .git/rebase-apply; then
+              git rebase --abort
+              exit 1
+            fi
+            sleep 5
+          done
+          exit 1
