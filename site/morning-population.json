@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-05",
+  "checked": "2026-12-06",
   "grid": {
-    "error": null,
+    "error": "생활인구 파일을 읽을 수 없었습니다.",
     "source": "https://data.seoul.go.kr/dataList/OA-22784/S/1/datasetView.do",
     "date": "2026-12-01",
     "csv": "data/morning-population/grid/2026-12-01.csv",
@@ -10,13 +10,13 @@
   "domestic": {
     "error": "일부 날짜의 자료는 제공처 응답 뒤 다시 확인합니다.",
     "source": "https://www.data.go.kr/data/15101972/openapi.do",
-    "date": "2026-11-05",
-    "csv": "data/morning-population/visitors/domestic/2026-11-05.csv"
+    "date": "2026-11-06",
+    "csv": "data/morning-population/visitors/domestic/2026-11-06.csv"
   },
   "foreign": {
     "error": "일부 날짜의 자료는 제공처 응답 뒤 다시 확인합니다.",
     "source": "https://www.data.go.kr/data/15101972/openapi.do",
-    "date": "2026-11-05",
-    "csv": "data/morning-population/visitors/foreign/2026-11-05.csv"
+    "date": "2026-11-06",
+    "csv": "data/morning-population/visitors/foreign/2026-11-06.csv"
   }
 }
