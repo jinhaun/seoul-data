@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '0 0 * * *'
   workflow_dispatch:
+    inputs:
+      recheck_visitors:
+        description: 관광공사 방문자 누락 날짜만 다시 조회
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -35,7 +40,11 @@ jobs:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: |
           result=0
-          python3 scripts/collect_morning_population.py || result=$?
+          options=()
+          if [[ "${{ github.event_name }}" == push || "${{ inputs.recheck_visitors }}" == true ]]; then
+            options+=(--recheck-visitors)
+          fi
+          python3 scripts/collect_morning_population.py "${options[@]}" || result=$?
           test -f site/morning-population.json
           echo "result=$result" >> "$GITHUB_OUTPUT"
       - name: 생활인구 원본 보관

@@ -196,7 +196,7 @@ def tour_ranges(today):
         day -= timedelta(days=1)
 
 
-def complete_tour_window(key, first, last, page_size=1000):
+def complete_tour_window(key, first, last, page_size=1000, report=False):
     groups = defaultdict(dict)
     conflicts = set()
     for endpoint, metro in (("metcoRegnVisitrDDList", True), ("locgoRegnVisitrDDList", False)):
@@ -212,6 +212,11 @@ def complete_tour_window(key, first, last, page_size=1000):
         except CollectionError as error:
             region = "서울시" if metro else "자치구"
             raise CollectionError(f"{region} · {error}") from None
+    if report:
+        for kind, label in (("domestic", "내국인"), ("foreign", "외국인")):
+            group = groups.get((first.isoformat(), kind), {})
+            city = int("11" in group)
+            print(f"관광공사 확인 {first} {label} · 서울시 {city}/1, 자치구 {len(group) - city}/25", flush=True)
     return {
         (day, kind): [group[code] for code in sorted(group)]
         for (day, kind), group in groups.items()
@@ -219,29 +224,60 @@ def complete_tour_window(key, first, last, page_size=1000):
     }
 
 
-def collect_tour(key, today, destination):
+def recheck_tour_dates(today, destination):
+    latest = [files_latest(destination / kind) for kind in TOUR_TYPES.values()]
+    known = [date.fromisoformat(path.stem) for path in latest if path]
+    first = today - timedelta(days=30)
+    if len(known) == len(TOUR_TYPES):
+        first = max(today - timedelta(days=76), min(known) + timedelta(days=1))
+    for offset in range((today - first).days):
+        day = first + timedelta(days=offset)
+        yield day, day
+
+
+def collect_tour(key, today, destination, recheck=False):
     if not key:
         raise TourismAccessError("공공데이터포털 자동 조회 인증이 필요합니다.")
     failures = []
     complete_count = 0
-    for first, last in tour_ranges(today):
+    if recheck:
+        latest = [files_latest(destination / kind) for kind in TOUR_TYPES.values()]
+        if all(latest):
+            control = date.fromisoformat(min(latest, key=lambda path: path.stem).stem)
+            try:
+                complete_tour_window(key, control, control, report=True)
+            except TourismAccessError:
+                raise
+            except CollectionError as error:
+                print(f"관광공사 기존 날짜 확인 {control} · {error}", flush=True)
+    windows = recheck_tour_dates(today, destination) if recheck else tour_ranges(today)
+    for first, last in windows:
         try:
-            counts = complete_tour_window(key, first, last)
+            try:
+                counts = complete_tour_window(key, first, last, report=recheck)
+            except TourismAccessError:
+                raise
+            except CollectionError:
+                if not recheck:
+                    raise
+                counts = complete_tour_window(key, first, last, report=True)
         except TourismAccessError:
             raise
         except CollectionError as error:
             failures.append(str(error))
             print(f"관광공사 {first}~{last} · {error}", flush=True)
-            if len(failures) >= 3 and not complete_count:
+            if not recheck and len(failures) >= 3 and not complete_count:
                 raise CollectionError(f"관광공사 조회가 거듭 실패했습니다. {failures[-1]}") from None
-            if len(failures) >= 6:
+            if not recheck and len(failures) >= 6:
                 break
             continue
         for (day, kind), rows in sorted(counts.items()):
-            write_csv(destination / kind / f"{day}.csv", CSV_FIELDS, rows)
-        complete_count += len(counts)
+            path = destination / kind / f"{day}.csv"
+            if not recheck or not path.is_file():
+                write_csv(path, CSV_FIELDS, rows)
+                complete_count += 1
         print(f"관광공사 {first}~{last} · 완전한 자료 {len(counts)}건", flush=True)
-    if not complete_count:
+    if not complete_count and not recheck:
         raise CollectionError("서울시와 25개 자치구가 모두 있는 방문자 자료가 아직 없습니다.")
     return complete_count, len(failures)
 
@@ -279,7 +315,10 @@ def main():
     parser.add_argument("--grid-file", type=Path)
     parser.add_argument("--date", type=date.fromisoformat)
     parser.add_argument("--grid-only", action="store_true")
+    parser.add_argument("--recheck-visitors", action="store_true")
     args = parser.parse_args()
+    if args.grid_only and args.recheck_visitors:
+        parser.error("생활인구만 받기와 방문자 재확인은 함께 사용할 수 없습니다.")
     today = args.date or datetime.now(timezone(timedelta(hours=9))).date()
     root = args.root
     base = root / "data" / "morning-population"
@@ -287,7 +326,12 @@ def main():
     visitation = base / "visitors"
     grid_error = None
     tour_error = None
+    status_path = root / "site" / "morning-population.json"
     delays = (4,) if args.grid_file else (6, 5, 4)
+    if args.recheck_visitors:
+        delays = ()
+        if status_path.is_file():
+            grid_error = json.loads(status_path.read_text(encoding="utf-8")).get("grid", {}).get("error")
     for delay in delays:
         day = today - timedelta(days=delay)
         summary = grid_dir / f"{day}.csv"
@@ -306,13 +350,19 @@ def main():
             print(f"서울 생활인구 {day} · {error}")
     if not args.grid_only:
         try:
-            total, failures = collect_tour(os.environ.get("DATA_GO_KR_KEY", "").strip(), today, visitation)
+            total, failures = collect_tour(
+                os.environ.get("DATA_GO_KR_KEY", "").strip(), today, visitation, args.recheck_visitors
+            )
             if failures:
                 tour_error = "일부 날짜의 자료는 제공처 응답 뒤 다시 확인합니다."
             print(f"관광공사 방문자 자료 {total}일·구분")
+            if args.recheck_visitors and not total:
+                return int(bool(failures))
         except CollectionError as error:
             tour_error = str(error)
             print(f"관광공사 · {error}")
+            if args.recheck_visitors:
+                return 1
     grid = site_entry(root, grid_dir, grid_error, GRID_SOURCE)
     if "date" in grid:
         grid["raw"] = f"https://github.com/jinhaun/seoul-data/releases/download/grid-{grid['date'][:7]}/seoul-grid-{grid['date']}.zip"
@@ -322,7 +372,7 @@ def main():
         if not tour_error:
             entry["error"] = None if "date" in entry else "아직 이 구분의 전체 자료가 없습니다."
         output[kind] = entry
-    write_changed(root / "site" / "morning-population.json",
+    write_changed(status_path,
                   (json.dumps(output, ensure_ascii=False, indent=2) + "\n").encode())
     return int(bool(grid_error or tour_error))
 
