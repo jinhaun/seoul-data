@@ -1,0 +1,87 @@
+#morning-population { border-radius: 16px; }
+#morning-population [hidden] { display: none !important; }
+#morning-population :is(button, select, input, summary):focus-visible,
+#morning-population label:has(input:focus-visible) { outline: 3px solid var(--teal); outline-offset: 3px; }
+#morning-population :is(button, select, input, summary) { scroll-margin-block: 110px; }
+#morning-population p { margin: 0; line-height: 1.65; }
+.pop-header {
+  display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; align-items: center;
+  padding: clamp(18px, 3vw, 30px); border-radius: 15px 15px 0 0;
+  background: linear-gradient(115deg, var(--nav), var(--nav-2)); color: #fff;
+}
+.pop-header h3, .pop-top h4, .pop-panel h5 { margin: 0; letter-spacing: -.04em; }
+.pop-header h3 { font-size: clamp(22px, 2.5vw, 30px); }
+.pop-header p { padding-top: 6px; color: #d6e9e7; font-size: 13px; }
+.pop-switch, .pop-controls, .pop-slider { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
+.pop-switch button, .pop-button, .pop-type span, .pop-controls select {
+  min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line);
+  font: 800 13px var(--font); cursor: pointer; color: var(--ink); background: var(--surface);
+}
+.pop-switch button { color: #fff; border-color: #71999a; background: transparent; }
+.pop-switch button[aria-pressed="true"] { color: var(--nav); background: var(--gold); border-color: var(--gold); }
+.pop-switch button:focus-visible { outline-color: #fff !important; }
+.pop-button:disabled { opacity: .5; cursor: default; }
+.pop-body { padding: clamp(14px, 2.4vw, 28px); }
+.pop-top { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 14px; }
+.pop-top h4 { font-size: clamp(22px, 2.8vw, 32px); }
+.pop-top p { padding-top: 7px; color: var(--muted); font-size: 13px; }
+.pop-controls label[for] { display: grid; gap: 4px; font-size: 12px; font-weight: 800; }
+.pop-controls select { width: 100%; min-width: 0; }
+.pop-type { display: flex; gap: 5px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.pop-type legend { margin-bottom: 4px; padding: 0; font-size: 12px; font-weight: 800; }
+.pop-type label { position: relative; }
+.pop-type input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.pop-type span { display: inline-flex; align-items: center; }
+.pop-type input:checked + span { background: var(--teal-dark); color: #fff; border-color: var(--teal-dark); }
+.pop-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 16px 0; }
+.pop-summary > div, .pop-hour-head { border-radius: 10px; padding: clamp(12px, 2vw, 20px); background: var(--teal-soft); }
+.pop-summary > div + div { background: #faf0da; }
+.pop-summary p, #pop-hour-label, #pop-hour-note { color: var(--muted); font-size: 12px; font-weight: 700; }
+.pop-summary strong, #pop-hour-value { font-size: clamp(17px, 2.15vw, 27px); letter-spacing: -.05em; }
+.pop-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 14px; align-items: start; }
+.pop-panel { min-width: 0; padding: clamp(12px, 1.7vw, 20px); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.pop-panel-head { display: flex; gap: 8px; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.pop-panel h5 { font-size: 17px; }
+.pop-panel-head span { color: var(--muted); font-size: 11px; }
+.pop-ranking { display: grid; gap: 3px; list-style: none; padding: 0; margin: 0; }
+.pop-ranking button {
+  display: grid; grid-template-columns: 1.6rem minmax(3.7rem, auto) minmax(0, 1fr) 6rem; align-items: center; gap: 8px;
+  width: 100%; min-height: 44px; padding: 4px 6px; border: 1px solid transparent; border-radius: 7px;
+  font: 700 13px var(--font); background: transparent; color: var(--ink); cursor: pointer; text-align: left;
+}
+.pop-ranking button :first-child { text-align: center; color: var(--muted); }
+.pop-ranking button:hover, .pop-ranking button[aria-pressed="true"] { border-color: var(--teal); background: var(--surface-2); }
+.pop-ranking strong { text-align: right; white-space: nowrap; }
+.pop-bar { display: block; height: 9px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.pop-bar span { display: block; height: 100%; background: var(--teal); }
+.pop-ranking li:first-child .pop-bar span { background: #ab6724; }
+.pop-all { width: 100%; margin-top: 6px; }
+.pop-trend-value { padding-top: 13px; font-size: 13px; font-weight: 800; }
+.pop-chart { height: clamp(180px, 25vw, 290px); margin-top: 8px; }
+.pop-chart canvas { display: block; width: 100%; height: 100%; }
+.pop-trend-chart { height: 218px; }
+.pop-hint { margin-top: 10px !important; color: var(--muted); font-size: 12px; }
+.pop-detail { margin-top: 8px; }
+.pop-detail summary { display: list-item; padding-block: 12px; min-height: 44px; font-size: 13px; font-weight: 750; cursor: pointer; }
+.pop-tables { max-height: 290px; overflow: auto; }
+.pop-tables table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.pop-tables :is(th, td) { border-bottom: 1px solid var(--line); padding: 8px 5px; text-align: left; }
+.pop-hour-panel { margin-top: 16px; }
+.pop-hour-head { display: flex; gap: 8px 20px; align-items: end; justify-content: space-between; flex-wrap: wrap; }
+.pop-range-label { display: block; font-size: 13px; font-weight: 800; margin: 8px 0 4px; }
+.pop-slider { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+.pop-slider input { width: 100%; height: 44px; margin: 0; accent-color: var(--teal-dark); cursor: ew-resize; touch-action: pan-y; }
+.pop-hours { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; padding-inline: 5px; }
+.pop-data { border-top: 1px solid var(--line); margin-top: 14px; }
+.pop-data > p { padding-bottom: 7px; font-size: 12px; }
+@media (max-width: 930px) {
+  .pop-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .pop-header { gap: 12px; }
+  .pop-switch { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .pop-controls { width: 100%; }
+  .pop-controls label[for] { flex: 1; }
+  .pop-ranking button { gap: 5px; padding-inline: 3px; }
+  .pop-slider .pop-button { padding-inline: 7px; font-size: 12px; }
+}

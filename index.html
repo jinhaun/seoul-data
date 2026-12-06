@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f3036">
 <title>서울매시간</title>
+<link rel="stylesheet" href="site/population-view.css">
 <link rel="preload" href="assets/fonts/NanumSquareNeoTTF-bRg.woff2" as="font" type="font/woff2" crossorigin>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
@@ -315,10 +316,77 @@ footer{padding:0 16px 30px;color:var(--muted);font-size:11.5px;font-weight:700;l
 
 
       <article class="card full" id="morning-population" aria-labelledby="morning-population-title">
-        <div class="card-h"><div><h3 id="morning-population-title">서울 생활인구와 지역 방문자</h3><p>한국 시간 매일 오전 9시 수집 예약</p></div></div>
-        <div class="card-b">
-          <p><a href="site/grid-archive.html">월별 원본 모아보기</a></p>
-          <p><a href="site/tourism-history.html">관광 방문자 수 월별 내려받기</a></p>
+        <div class="pop-header">
+          <div><h3 id="morning-population-title">서울 생활인구와 지역 방문자</h3>
+            <p>하루의 인구 흐름과 달마다 사람들이 많이 찾은 지역을 살펴보세요.</p></div>
+          <div class="pop-switch" role="group" aria-label="생활인구·방문자 화면 선택">
+            <button type="button" id="pop-show-visitors" aria-pressed="true" aria-controls="pop-visitors">지역별 방문자</button>
+            <button type="button" id="pop-show-people" aria-pressed="false" aria-controls="pop-people">서울의 하루</button>
+          </div>
+        </div>
+        <div class="pop-body">
+          <p id="pop-view-state" role="status">그래프 자료를 불러오고 있어요.</p>
+          <section id="pop-visitors" aria-labelledby="pop-visitors-title" hidden>
+            <div class="pop-top">
+              <div><h4 id="pop-visitors-title">어느 구를 많이 찾았을까?</h4><p id="pop-month-note" role="status"></p></div>
+              <div class="pop-controls">
+                <label for="pop-month">기준 월<select id="pop-month"></select></label>
+                <fieldset class="pop-type"><legend>방문자 구분</legend>
+                  <label><input type="radio" name="pop-kind" value="0" checked><span>내국인</span></label>
+                  <label><input type="radio" name="pop-kind" value="1"><span>외국인</span></label>
+                </fieldset>
+              </div>
+            </div>
+            <div class="pop-summary">
+              <div><p id="pop-city-label">서울 전체 하루 평균</p><strong id="pop-city-value">—</strong></div>
+              <div><p id="pop-first-label">방문자 1위 자치구</p><strong id="pop-first-value">—</strong></div>
+            </div>
+            <div class="pop-layout">
+              <div class="pop-panel">
+                <div class="pop-panel-head"><h5>자치구 순위</h5><span>하루 평균 · 명</span></div>
+                <ol id="pop-ranking" class="pop-ranking"></ol>
+                <button type="button" class="pop-button pop-all" id="pop-all" aria-expanded="false" aria-controls="pop-ranking">전체 25개 구 보기</button>
+              </div>
+              <div class="pop-panel">
+                <div class="pop-panel-head"><h5 id="pop-trend-title">월별 방문자 추이</h5></div>
+                <div class="pop-controls">
+                  <label for="pop-region">지역<select id="pop-region"></select></label>
+                  <label for="pop-window">비교 기간<select id="pop-window"><option value="12">선택 월까지 12개월</option><option value="36">선택 월까지 3년</option><option value="all">선택 월까지 전체</option></select></label>
+                </div>
+                <p id="pop-trend-value" class="pop-trend-value"></p>
+                <div class="pop-chart pop-trend-chart"><canvas id="pop-trend" role="img" aria-describedby="pop-trend-value"></canvas></div>
+                <p class="pop-hint">빈 달은 선을 잇지 않습니다. 한 달이 덜 채워진 경우 빈 동그라미로 표시합니다.</p>
+                <details class="pop-detail"><summary>월별 실제 값 보기</summary><div class="pop-tables" id="pop-trend-table"></div></details>
+              </div>
+            </div>
+            <p class="pop-hint">서울 전체와 각 자치구는 제공처가 별도로 집계합니다. 월별 값은 자료가 있는 날의 하루 평균입니다.</p>
+          </section>
+          <section id="pop-people" aria-labelledby="pop-people-title" hidden>
+            <div class="pop-top">
+              <div><h4 id="pop-people-title">서울의 하루</h4><p>서울에 머물렀던 내국인 인구의 시간대별 공개값 합계입니다.</p></div>
+              <div class="pop-controls"><label for="pop-date">기준 날짜<select id="pop-date"></select></label></div>
+            </div>
+            <div class="pop-panel pop-hour-panel">
+              <div class="pop-hour-head">
+                <div><p id="pop-hour-label">선택한 시각</p><strong id="pop-hour-value">—</strong></div>
+                <p id="pop-hour-note"></p>
+              </div>
+              <label class="pop-range-label" for="pop-hour">시간 막대</label>
+              <div class="pop-slider">
+                <button class="pop-button" id="pop-prev-hour" type="button">이전 시간</button>
+                <input id="pop-hour" type="range" min="0" max="23" step="1" value="15">
+                <button class="pop-button" id="pop-next-hour" type="button">다음 시간</button>
+              </div>
+              <div class="pop-hours" aria-hidden="true"><span>00시</span><span>06시</span><span>12시</span><span>18시</span><span>23시</span></div>
+              <div class="pop-chart"><canvas id="pop-hour-chart" role="img" aria-describedby="pop-hour-label pop-hour-value"></canvas></div>
+              <details class="pop-detail"><summary>24시간 실제 값 보기</summary><div class="pop-tables" id="pop-hour-table"></div></details>
+            </div>
+            <p class="pop-hint">자료는 서울시 공개 일정에 맞춰 들어옵니다. 인구 수에는 비공개 항목이 빠져 있습니다.</p>
+          </section>
+          <details class="pop-detail pop-data">
+          <summary>원본 내려받기와 수집 상태</summary>
+          <p><a href="site/grid-archive.html">생활인구 월별 원본 모아보기</a> · <a href="site/tourism-history.html">지역별 방문자 월별 내려받기</a></p>
+          <p id="morning-population-status" class="subculture-status" role="status">아침 수집 자료를 불러오고 있어요.</p>
           <p id="morning-population-status" class="subculture-status" role="status">아침 수집 자료를 불러오고 있어요.</p>
           <div class="tbl scroll"><table>
             <thead><tr><th scope="col">자료</th><th scope="col">최신 기준일</th><th scope="col">내려받기·상태</th></tr></thead>
@@ -329,6 +397,7 @@ footer{padding:0 16px 30px;color:var(--muted);font-size:11.5px;font-weight:700;l
             </tbody>
           </table></div>
           <p class="subculture-status">출처 · <a href="https://data.seoul.go.kr/dataList/OA-22784/S/1/datasetView.do">서울특별시·KT, 서울시 통신데이터</a> · <a href="https://www.data.go.kr/data/15101972/openapi.do">한국관광공사 지역별 방문자 수</a></p>
+          </details>
         </div>
       </article>
 
@@ -553,5 +622,6 @@ fetch('site/seoul_gu.geojson').then(r => r.json()).then(g => { window.GU = g; })
 <script src="site/visit-patterns.js?v=20261126-periods" defer></script>
 <script src="site/subculture-events.js?v=20261204" defer></script>
 <script src="site/morning-population.js" defer></script>
+<script src="site/population-view.js?v=20261205" defer></script>
 </body>
 </html>

@@ -57,7 +57,8 @@ jobs:
           done
       - name: 공개 데이터 정리사이트 반영
         run: |
-          git add site/morning-population.json
+          python3 scripts/build_population_view.py
+          git add site/morning-population.json site/population-view.json
           if test -d data/morning-population; then git add data/morning-population; fi
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
