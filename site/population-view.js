@@ -285,17 +285,28 @@
   }
 
   async function load() {
-    try {
-      if (window.seoulPopulationPreview) {
-        accept(window.seoulPopulationPreview);
-        return;
-      }
-      const response = await fetch('site/population-view.json', {cache: 'no-cache'});
-      if (!response.ok) throw new Error();
-      accept(await response.json());
-    } catch {
-      status.textContent = '그래프 자료를 불러오지 못했습니다. 새로고침하거나 아래에서 자료를 내려받아 주세요.';
+    if (window.seoulPopulationPreview) {
+      accept(window.seoulPopulationPreview);
+      return;
     }
+    const sources = [
+      'https://raw.githubusercontent.com/jinhaun/seoul-data/main/site/population-view.json',
+      'site/population-view.json'
+    ];
+    for (const source of sources) {
+      let data;
+      try {
+        const response = await fetch(source, {cache: 'no-store', signal: window.AbortSignal?.timeout?.(8000)});
+        if (!response.ok) continue;
+        data = await response.json();
+      } catch {
+        continue;
+      }
+      if (!Array.isArray(data?.months) || !Array.isArray(data.regions) || !data.population) continue;
+      accept(data);
+      return;
+    }
+    status.textContent = '그래프 자료를 불러오지 못했습니다. 새로고침하거나 아래에서 자료를 내려받아 주세요.';
   }
   load();
 })();

@@ -20,6 +20,8 @@ GRID_DOWNLOAD = "https://datafile.seoul.go.kr/bigfile/iot/inf/nio_download.do?&u
 TOUR_SOURCE = "https://www.data.go.kr/data/15101972/openapi.do"
 TOUR_ENDPOINT = "https://apis.data.go.kr/B551011/DataLabService/"
 TOUR_TYPES = {"2": "domestic", "3": "foreign"}
+TOUR_RECOVERY_START = date(2026, 11, 7)
+TOUR_RECOVERY_END = date(2026, 12, 6)
 AUTH_CODES = {"20", "21", "30", "31", "32"}
 GRID_SIZE_LIMIT = 32_000_000
 CSV_FIELDS = ("기준일", "행정구역코드", "지역", "구분", "추정 방문자 수")
@@ -170,7 +172,7 @@ def parse_tour(rows, metro, first, last):
             yield (day.isoformat(), code, name, kind, count)
 
 
-def tour_ranges(today):
+def tour_ranges(today, destination):
     """최근 공개 가능일을 먼저 확인한 뒤 빠진 날짜를 짧게 나눠 조회합니다."""
     first_month = today.replace(day=1)
     month_ends = []
@@ -183,8 +185,22 @@ def tour_ranges(today):
     for day in priority:
         yield day, day
 
-    day = today - timedelta(days=1)
     earliest = today - timedelta(days=76)
+    overdue = []
+    day = TOUR_RECOVERY_START
+    while day < earliest and day <= TOUR_RECOVERY_END:
+        if any(not (destination / kind / f"{day}.csv").is_file() for kind in TOUR_TYPES.values()):
+            overdue.append(day)
+        day += timedelta(days=1)
+    if overdue:
+        # 조회 기간을 벗어난 빈 날짜도 매일 조금씩 순서대로 확인합니다.
+        start = today.toordinal() * 3 % len(overdue)
+        for offset in range(min(3, len(overdue))):
+            day = overdue[(start + offset) % len(overdue)]
+            if day not in priority:
+                yield day, day
+
+    day = today - timedelta(days=1)
     while day >= earliest:
         if day in priority:
             day -= timedelta(days=1)
@@ -250,7 +266,7 @@ def collect_tour(key, today, destination, recheck=False):
                 raise
             except CollectionError as error:
                 print(f"관광공사 기존 날짜 확인 {control} · {error}", flush=True)
-    windows = recheck_tour_dates(today, destination) if recheck else tour_ranges(today)
+    windows = recheck_tour_dates(today, destination) if recheck else tour_ranges(today, destination)
     for first, last in windows:
         try:
             try:
