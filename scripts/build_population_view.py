@@ -46,7 +46,7 @@ def get_population(folder):
     return population
 
 
-def get_visitors(base):
+def get_visitor_days(base):
     days = defaultdict(dict)
     sources = sorted((base / "visitor-months").glob("*.csv"))
     for kind in KINDS:
@@ -70,7 +70,10 @@ def get_visitors(base):
         for (day, kind), group in groups.items():
             if group.keys() == REGIONS.keys():
                 days[day][kind] = group
+    return days
 
+
+def visitor_months(days):
     months = defaultdict(lambda: {kind: [] for kind in KINDS})
     for day, kinds in sorted(days.items()):
         for kind, group in kinds.items():
@@ -94,7 +97,7 @@ def build(root):
     return {
         "regions": list(REGIONS.values()),
         "population": get_population(base / "grid"),
-        "months": get_visitors(base),
+        "months": visitor_months(get_visitor_days(base)),
     }
 
 
