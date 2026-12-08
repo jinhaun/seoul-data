@@ -20,6 +20,7 @@
   const expected = weekday => state.data.period.expected_dates[weekday];
   const cell = (place, w=state.weekday, h=state.hour) => place.grid[w][h];
   function updateUrl() {
+    if (location.protocol === 'file:') return;
     const url = new URL(location.href);
     url.searchParams.set('place', state.place.name);
     url.searchParams.set('weekday', state.weekday);
@@ -36,7 +37,7 @@
     const low = Math.min(...values), high = Math.max(...values);
     byId('visitScaleRange').textContent = values.length ? `${number(low)}~${number(high)}명` : '자료 없음';
     let table = '<table class="visit-heat"><caption>인구는 범위 중앙값의 평균입니다. 각 칸의 날짜 수를 함께 비교하세요.</caption><thead><tr><th scope="col">시간</th>';
-    table += state.data.weekdays.map((d,w) => `<th scope="col">${d}<br><span>${expected(w)}일 중</span></th>`).join('') + '</tr></thead><tbody>';
+    table += state.data.weekdays.map((d,w) => `<th scope="col">${d}<span title="조회 기간에 포함된 날짜 수">${expected(w)}일</span></th>`).join('') + '</tr></thead><tbody>';
     for (const h of hours) {
       table += `<tr><th scope="row">${String(h).padStart(2,'0')}시</th>`;
       state.data.weekdays.forEach((d,w) => {
@@ -106,7 +107,7 @@
       byId('visitPlace').disabled=false;byId('visitPlace').value=state.place.name;
       document.querySelectorAll('[data-months]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.months)===months));
       const p=data.period;
-      byId('visitPeriod').textContent=`${periodName()} · ${dotDate(p.start)} ~ ${dotDate(p.end)} · ${p.days}일 · 오늘 제외 · 한국 시간`;
+      byId('visitPeriod').textContent=`${periodName()} · ${dotDate(p.start)} ~ ${dotDate(p.end)} · 관측 ${p.available_days}/${p.days}일 · 오늘 제외 · 한국 시간`;
       byId('visitCoverage').textContent=`누적 수집 시작 ${dotDate(p.collection_start)} · 이 기간의 실제 자료 ${p.available_days}일${p.available_start?` (${dotDate(p.available_start)} ~ ${dotDate(p.available_end)})`:''}. ${p.before_collection_days?`수집 시작 전 ${p.before_collection_days}일은 자료가 없습니다. `:''}없는 날짜는 평균에 넣지 않으며, 자료가 쌓이면 자동으로 포함됩니다.`;
       byId('visitQuality').textContent=`선택 기간 원본 ${number(data.quality.source_rows)}행 중 잘못되거나 빈 인구 ${number(data.quality.invalid_rows)}행을 제외했습니다. 같은 날짜·장소·시간 ${number(data.quality.date_place_hours)}개를 계산했습니다.`;
       selectTime(state.weekday,state.hour);
@@ -118,6 +119,7 @@
     state.view=view;
     byId('visitIntroText').textContent=view==='history'?'날짜를 고르고 시간 막대를 움직여 보세요. 그날 그 시간의 인구와 관측된 혼잡도가 함께 바뀝니다.':'장소와 기간을 골라 요일·시간을 비교해 보세요. 한 칸은 그 시간에 머물렀던 평균 인구입니다.';
     byId('visitAverage').hidden=view!=='average';byId('visitHistory').hidden=view!=='history';byId('visitHoursField').hidden=view==='history';
+    byId('visitPresets').hidden=view==='history';
     document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
     if(view==='history')loadDay(state.date);else selectTime(state.weekday,state.hour);
     updateDownload();updateUrl();
