@@ -156,7 +156,8 @@ footer{padding:0 16px 30px;color:var(--muted);font-size:11.5px;font-weight:700;l
   #subcultureList p{margin:4px 0;color:var(--muted);font-size:.875rem}
   #subcultureList a{display:inline-flex;align-items:center;min-height:44px;color:#285e47;text-decoration:underline;text-underline-offset:3px}
 </style>
-<link rel="stylesheet" href="site/seoul-hourly.css">
+<link rel="stylesheet" href="site/seoul-hourly.css?v=20261208-map">
+<script src="site/crowd-map.js?v=20261208"></script>
 </head>
 <body>
 <div class="app" id="home">
@@ -253,9 +254,29 @@ footer{padding:0 16px 30px;color:var(--muted);font-size:11.5px;font-weight:700;l
 
     <div class="work">
       <div class="col map-col">
-        <article class="card map-card">
-          <div class="card-h"><div><h3>121곳 혼잡도 지도</h3><p>점 크기는 인구 규모를 나타냅니다. 점을 누르면 장소별 정보를 볼 수 있습니다.</p></div><span class="chip" id="mapChip"></span></div>
-          <div class="card-b"><div class="mapbox"><canvas id="cMap"></canvas></div><div class="legend" id="mapLg"></div></div>
+        <article class="card map-card" aria-labelledby="crowdMapTitle">
+          <div class="card-h"><div><h3 id="crowdMapTitle">121곳 혼잡도 지도</h3><p>점의 색은 혼잡도, 크기는 추정 인구를 나타냅니다.</p></div><span class="chip" id="mapChip"></span></div>
+          <div class="card-b">
+            <div class="map-toolbar">
+              <label for="mapPlace">장소 찾기 <select id="mapPlace" disabled><option value="">장소를 선택하세요</option></select></label>
+              <div class="legend" id="mapLg" aria-label="혼잡도 범례"></div>
+            </div>
+            <div class="map-viewport" id="mapViewport">
+              <div class="mapbox"><canvas id="cMap" tabindex="0" aria-label="서울 121곳 혼잡도 지도" aria-describedby="mapHelp"></canvas></div>
+              <div class="map-controls" role="group" aria-label="지도 확대와 축소">
+                <button type="button" id="mapZoomIn" aria-label="지도 확대">+</button>
+                <button type="button" id="mapZoomOut" aria-label="지도 축소" disabled>−</button>
+                <button type="button" id="mapReset">전체</button>
+              </div>
+              <div id="mapScale" class="map-scale" aria-hidden="true"></div>
+            </div>
+            <p class="map-help" id="mapHelp">점을 누르면 장소 정보를 볼 수 있습니다. 확대한 지도는 끌어서 이동할 수 있습니다.</p>
+            <div class="map-selection" id="mapSelection" aria-live="polite">
+              <div><p id="mapPlaceKind">관측 장소</p><strong id="mapPlaceName">장소를 선택하세요</strong></div>
+              <div id="mapPlaceStats" hidden><span class="map-level"><i class="dot" id="mapPlaceDot"></i><span id="mapPlaceLevel"></span></span><b id="mapPlacePopulation"></b></div>
+            </div>
+            <div class="map-credit">지도 바탕 · <a href="https://www.openstreetmap.org/copyright">© 오픈스트리트맵 기여자</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">공개 데이터베이스 이용조건</a></div>
+          </div>
         </article>
       </div>
       <article class="card">
@@ -460,7 +481,7 @@ function opts(extra = {}) {
 }
 
 function render(d) {
-  const now = d.now || {}, top = now.top || [], all = now.all || [], f = d.foreigner || {}, days = f.days || [], ev = d.events || {}, fx = d.exchange || [], lr = d.last_run, fl = d.flow || [];
+  const now = d.now || {}, top = now.top || [], f = d.foreigner || {}, days = f.days || [], ev = d.events || {}, fx = d.exchange || [], lr = d.last_run, fl = d.flow || [];
   const base = now.base ? new Date(now.base.replace(' ', 'T') + ':00') : null;
   $('topSub').textContent = base ? `${dot(now.base.slice(0, 10))} (${WD[base.getDay()]}) ${now.base.slice(11)}` : '자료 없음';
   $('latestPlace').textContent = top[0]?.place || '자료 없음';
@@ -488,41 +509,7 @@ function render(d) {
   ].map(([k, v, s]) => `<div class="metric"><span>${k}</span><strong>${v}</strong><em>${s}</em></div>`).join('');
   $('evBadge').textContent = evN || '';
 
-  // 지도 (화면 비율에 맞춰 경도 범위를 넓혀서 서울 모양이 찌그러지지 않게)
-  // 서울(경도 0.40 × 위도 0.27)이 다 들어가게 하고, 남는 쪽(가로 또는 세로)을 넓힘. 위도 37.5도에서 경도 1도 = 위도 0.793도
-  function mapRange(r) { const lngHalf = Math.max(0.2, 0.27 * r / 0.793 / 2), latHalf = Math.max(0.135, 0.40 * 0.793 / r / 2);
-    return {x: {min: 126.97 - lngHalf, max: 126.97 + lngHalf}, y: {min: 37.555 - latHalf, max: 37.555 + latHalf}}; }
-  const box0 = $('cMap').parentNode, rng0 = mapRange(box0.clientWidth / box0.clientHeight);
-  $('mapChip').textContent = now.base ? now.base.slice(11) + ' 기준' : '';
-  const maxPop = Math.max(...all.map(a => a.max), 1), labelTop = new Set(top.slice(0, 4).map(t => t.place));
-  new Chart($('cMap'), {type: 'scatter',
-    data: {datasets: [{data: all.slice().sort((a, b) => b.max - a.max).map(a => ({x: a.lng, y: a.lat, a})),
-      pointRadius: c => 3 + 14 * Math.sqrt((c.raw?.a.max || 0) / maxPop), pointHoverRadius: c => 5 + 14 * Math.sqrt((c.raw?.a.max || 0) / maxPop),
-      backgroundColor: c => lvlColor(c.raw?.a.lvl) + 'd0', borderColor: '#fffdf8', borderWidth: 1.5}]},
-    options: {responsive: true, maintainAspectRatio: false, animation: false, layout: {padding: 10},
-      plugins: {legend: {display: false}, tooltip: Object.assign(tip(), {displayColors: false, callbacks: {title: i => i[0].raw.a.p, label: i => [`${i.raw.a.lvl} · 약 ${fmt(i.raw.a.max)}명`, i.raw.a.c]}})},
-      scales: {x: Object.assign({display: false}, rng0.x), y: Object.assign({display: false}, rng0.y)},
-      onResize: (ch, s) => { const g = mapRange(s.width / s.height); Object.assign(ch.options.scales.x, g.x); Object.assign(ch.options.scales.y, g.y); }},
-    plugins: [{id: 'seoul', beforeDatasetsDraw(ch) {
-      // 서울 25개 구 경계: 굵게 한 번 그은 뒤 안쪽을 채우면 바깥 경계만 굵게 남고 구 경계는 얇게 보임
-      const g = window.GU; if (!g) return;
-      const {ctx} = ch, X = ch.scales.x, Y = ch.scales.y;
-      const rings = f => f.geometry.type === 'Polygon' ? f.geometry.coordinates : f.geometry.coordinates.flat();
-      const trace = f => { ctx.beginPath(); rings(f).forEach(r => { r.forEach(([lng, lat], i) => { const px = X.getPixelForValue(lng), py = Y.getPixelForValue(lat); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }); ctx.closePath(); }); };
-      ctx.save(); ctx.lineJoin = 'round';
-      g.features.forEach(f => { trace(f); ctx.strokeStyle = 'rgba(15,91,95,.55)'; ctx.lineWidth = 4; ctx.stroke(); });
-      g.features.forEach(f => { trace(f); ctx.fillStyle = '#fbfdfc'; ctx.fill(); ctx.strokeStyle = 'rgba(22,116,120,.22)'; ctx.lineWidth = 1; ctx.stroke(); });
-      ctx.font = `800 10px ${css('--font')}`; ctx.fillStyle = css('--muted'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      g.features.forEach(f => { const r = rings(f)[0]; let sx = 0, sy = 0; r.forEach(([lng, lat]) => { sx += lng; sy += lat; });
-        ctx.fillText(f.properties['자치구'], X.getPixelForValue(sx / r.length), Y.getPixelForValue(sy / r.length)); });
-      ctx.restore(); }},
-      {id: 'labels', afterDatasetsDraw(ch) {
-      const ctx = ch.ctx; ctx.save(); ctx.font = `900 11px ${css('--font')}`; ctx.textBaseline = 'middle';
-      ch.getDatasetMeta(0).data.forEach((pt, i) => { const a = ch.data.datasets[0].data[i].a; if (!labelTop.has(a.p)) return;
-        const txt = a.p.replace(/ 관광특구$/, ''), x = pt.x + pt.options.radius + 5, w = ctx.measureText(txt).width;
-        ctx.fillStyle = 'rgba(255,253,248,.9)'; ctx.fillRect(x - 3, pt.y - 8, w + 6, 16); ctx.fillStyle = css('--ink'); ctx.fillText(txt, x, pt.y); });
-      ctx.restore(); }}]});
-  $('mapLg').innerHTML = LVL.map(l => `<span><i class="dot" style="background:${lvlColor(l)}"></i>${l}</span>`).join('');
+  mountCrowdMap({now, levels: LVL, levelColor: lvlColor, formatNumber: fmt, font: css('--font')});
 
   // 순위
   $('rankSub').textContent = now.base ? `${now.base.slice(11)} 기준 · 인구 추정 최댓값` : '';
@@ -638,8 +625,7 @@ navMore.addEventListener('keydown', event => {
 });
 
 // 그래프 글자도 나눔스퀘어로 그려지도록 글꼴을 다 불러온 뒤 그림
-fetch('site/seoul_gu.geojson').then(r => r.json()).then(g => { window.GU = g; }).catch(() => {})
-  .then(() => fetch('site/data.json', {cache: 'no-store'})).then(r => r.json()).then(d => document.fonts.ready.then(() => render(d)))
+fetch('site/data.json', {cache: 'no-store'}).then(r => r.json()).then(d => document.fonts.ready.then(() => render(d)))
   .catch(e => {
     ['topSub', 'latestPlace', 'saved'].forEach(id => { if ($(id).textContent === '확인 중…') $(id).textContent = '자료 없음'; });
     $('headline').textContent = '자료를 불러오지 못했어요.';
