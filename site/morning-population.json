@@ -1,22 +1,22 @@
 {
-  "checked": "2026-12-08",
+  "checked": "2026-12-09",
   "grid": {
     "error": null,
     "source": "https://data.seoul.go.kr/dataList/OA-22784/S/1/datasetView.do",
-    "date": "2026-12-04",
-    "csv": "data/morning-population/grid/2026-12-04.csv",
-    "raw": "https://github.com/jinhaun/seoul-data/releases/download/grid-2026-12/seoul-grid-2026-12-04.zip"
+    "date": "2026-12-05",
+    "csv": "data/morning-population/grid/2026-12-05.csv",
+    "raw": "https://github.com/jinhaun/seoul-data/releases/download/grid-2026-12/seoul-grid-2026-12-05.zip"
   },
   "domestic": {
     "error": "일부 날짜의 자료는 제공처 응답 뒤 다시 확인합니다.",
     "source": "https://www.data.go.kr/data/15101972/openapi.do",
-    "date": "2026-11-08",
-    "csv": "data/morning-population/visitors/domestic/2026-11-08.csv"
+    "date": "2026-11-09",
+    "csv": "data/morning-population/visitors/domestic/2026-11-09.csv"
   },
   "foreign": {
     "error": "일부 날짜의 자료는 제공처 응답 뒤 다시 확인합니다.",
     "source": "https://www.data.go.kr/data/15101972/openapi.do",
-    "date": "2026-11-08",
-    "csv": "data/morning-population/visitors/foreign/2026-11-08.csv"
+    "date": "2026-11-09",
+    "csv": "data/morning-population/visitors/foreign/2026-11-09.csv"
   }
 }
