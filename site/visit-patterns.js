@@ -16,7 +16,7 @@
     if(!r.ok)throw new Error('자료 응답 실패');
     return r.json();
   }
-  const colors = ['#e6f3ed','#b9ddcd','#86c0b5','#4c9b95','#17545c'];
+  const colors = ['var(--heat-1, #e9f1f8)','var(--heat-2, #c9ddeb)','var(--heat-3, #a7c5da)','var(--heat-4, #7fa9c6)','var(--heat-5, #295775)'];
   const expected = weekday => state.data.period.expected_dates[weekday];
   const cell = (place, w=state.weekday, h=state.hour) => place.grid[w][h];
   function updateUrl() {
@@ -45,7 +45,7 @@
         const level = missing ? 0 : Math.min(4,Math.floor((c[0]-low) / (high-low || 1) * 5));
         const selected = w === state.weekday && h === state.hour;
         const label = `${d}요일 ${h}시, ${missing ? '자료 없음' : `평균 ${number(c[0])}명`}, ${expected(w)}일 중 ${c[1]}일 관측`;
-        table += `<td><button class="visit-cell" type="button" data-weekday="${w}" data-hour="${h}" data-missing="${missing}" aria-label="${escape(label)}" aria-pressed="${selected}" ${missing ? '' : `style="background:${colors[level]};color:${level===4?'#ffffff':'#102a2d'}"`}><span>${missing?'—':compact(c[0])}</span><small>${c[1]}/${expected(w)}일</small></button></td>`;
+        table += `<td><button class="visit-cell" type="button" data-weekday="${w}" data-hour="${h}" data-missing="${missing}" aria-label="${escape(label)}" aria-pressed="${selected}" ${missing ? '' : `style="background:${colors[level]};color:${level===4?'#ffffff':'#1b2939'}"`}><span>${missing?'—':compact(c[0])}</span><small>${c[1]}/${expected(w)}일</small></button></td>`;
       });
       table += '</tr>';
     }
@@ -145,7 +145,7 @@
     hours.forEach((v,h)=>{if(v)segment.push(`${x(h)},${y(v[0])}`);else if(segment.length){segments.push(segment);segment=[];}});
     if(segment.length)segments.push(segment);
     byId('historyChartTitle').textContent=`${state.place.name} · ${dotDate(state.date)} 인구 흐름`;
-    byId('historyChart').innerHTML=`<svg viewBox="0 0 730 218" role="img" aria-label="${escape(state.place.name)} 선택 날짜의 시간별 평균 인구. 아래 시간 칸에서 정확한 값을 확인할 수 있습니다."><line x1="54" y1="180" x2="700" y2="180" stroke="#c6d8d4"/><line x1="54" y1="32" x2="700" y2="32" stroke="#e3ece8"/><text x="2" y="36" class="history-chart-label">${compact(max)}</text><text x="26" y="185" class="history-chart-label">0</text>${[0,6,12,18,23].map(h=>`<text x="${x(h)}" y="207" text-anchor="middle" class="history-chart-label">${h}시</text>`).join('')}${segments.map(s=>`<polyline points="${s.join(' ')}" fill="none" stroke="#167478" stroke-width="3"/>`).join('')}${hours.map((v,h)=>v?`<circle cx="${x(h)}" cy="${y(v[0])}" r="3" fill="#167478"/>`:'').join('')}<line x1="${x(state.hour)}" y1="20" x2="${x(state.hour)}" y2="180" stroke="#a56a20" stroke-width="2" stroke-dasharray="5 4"/>${c?`<circle cx="${x(state.hour)}" cy="${y(c[0])}" r="6" fill="#a56a20" stroke="white" stroke-width="2"/>`:''}</svg>`;
+    byId('historyChart').innerHTML=`<svg viewBox="0 0 730 218" role="img" aria-label="${escape(state.place.name)} 선택 날짜의 시간별 평균 인구. 아래 시간 칸에서 정확한 값을 확인할 수 있습니다."><line x1="54" y1="180" x2="700" y2="180" stroke="var(--line)"/><line x1="54" y1="32" x2="700" y2="32" stroke="var(--line)"/><text x="2" y="36" class="history-chart-label">${compact(max)}</text><text x="26" y="185" class="history-chart-label">0</text>${[0,6,12,18,23].map(h=>`<text x="${x(h)}" y="207" text-anchor="middle" class="history-chart-label">${h}시</text>`).join('')}${segments.map(s=>`<polyline points="${s.join(' ')}" fill="none" stroke="var(--teal)" stroke-width="3"/>`).join('')}${hours.map((v,h)=>v?`<circle cx="${x(h)}" cy="${y(v[0])}" r="3" fill="var(--teal)"/>`:'').join('')}<line x1="${x(state.hour)}" y1="20" x2="${x(state.hour)}" y2="180" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/>${c?`<circle cx="${x(state.hour)}" cy="${y(c[0])}" r="6" fill="var(--accent)" stroke="white" stroke-width="2"/>`:''}</svg>`;
     const desc=byId('historyOrder').value==='desc';
     const ranked=(state.day?.places||[]).filter(p=>historyCell(p)).sort((a,b)=>(historyCell(a)[0]-historyCell(b)[0])*(desc?-1:1)||a.name.localeCompare(b.name,'ko'));
     byId('historyRankNote').textContent=`${dotDate(state.date)} ${state.hour}시 · ${desc?'인구 많은':'인구 적은'} 순 10곳`;

@@ -7,10 +7,11 @@
   const ZOOM_LEVELS = [1, 1.55, 2.4, 3.7, 5.75];
   const byId = id => document.getElementById(id);
   const layers = {
-    park: {fill: '#dbe7ce', stroke: '#c7d6b8', width: 1},
-    water: {fill: '#acd1dd'},
+    park: {fill: '#dfe7d7', stroke: '#d0ddc8', width: 1},
+    water: {fill: '#b7d4db'},
+    'han-river': {fill: '#75b6d2'},
     stream: {stroke: '#83b5c8', width: 1.15},
-    road: {stroke: '#dcc79a', width: 1.05},
+    road: {stroke: '#dccba7', width: 1.05},
     bridge: {stroke: '#c0a776', width: 1.1}
   };
 
@@ -74,6 +75,32 @@
     ctx.fillText(name, x + 4, y);
   }
 
+  function drawHanLabels(chart, project, anchors, placed, font) {
+    const {ctx, chartArea: area} = chart;
+    const dots = chart.getDatasetMeta(0).data;
+    const labelLimit = chart.width < 470 ? 1 : 2;
+    const positions = [];
+    ctx.font = `900 ${chart.width < 470 ? 13 : 15}px ${font}`;
+    const half = ctx.measureText('한강').width / 2;
+    for (const anchor of anchors) {
+      if (positions.length >= labelLimit) break;
+      const [riverX, riverY] = project(anchor);
+      if (positions.some(([oldX, oldY]) => Math.hypot(oldX - riverX, oldY - riverY) < chart.width * .27)) continue;
+      for (const [dx, dy] of [[0, 0], [0, -9], [0, 9], [8, -9], [-8, -9], [8, 9], [-8, 9], [0, -16], [0, 16]]) {
+        const x = riverX + dx, y = riverY + dy;
+        if (x + half > area.right - 45 && y < area.top + 138) continue;
+        if (dots.some(dot => Math.abs(dot.x - x) < half + dot.options.radius + 3 &&
+          Math.abs(dot.y - y) < 8 + dot.options.radius)) continue;
+        const previous = placed.length;
+        label(ctx, area, placed, '한강', x - half - 4, y, '#133f5b', '#ddf2fa');
+        if (placed.length > previous) {
+          positions.push([x, y]);
+          break;
+        }
+      }
+    }
+  }
+
   async function getFeatures(url) {
     const response = await fetch(url);
     if (!response.ok) return [];
@@ -98,6 +125,7 @@
     let active = null;
     let districts = [];
     let terrain = [];
+    let riverLabels = [];
     let drag = null;
     let lastDrag = -Infinity;
 
@@ -145,32 +173,33 @@
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
         for (const district of districts) {
-          paint(ctx, district, project, {fill: '#fcfcf5', stroke: '#8f9e90', width: 1.9});
+          paint(ctx, district, project, {fill: '#fcfcf8', stroke: '#8d9ca6', width: 1.9});
         }
         for (const feature of terrain) {
           const style = layers[feature.properties.kind];
           if (style) paint(ctx, feature, project, style);
         }
         for (const district of districts) {
-          paint(ctx, district, project, {stroke: '#a5afa1', width: .65});
+          paint(ctx, district, project, {stroke: '#a7b1b8', width: .65});
         }
-        ctx.font = `800 10px ${font}`;
         ctx.textBaseline = 'middle';
         ctx.textAlign = 'left';
         const placed = [];
+        drawHanLabels(chart, project, riverLabels, placed, font);
+        ctx.font = `800 10px ${font}`;
         const labelPoint = (name, point, color, background) => {
           const [x, y] = project(point);
           label(ctx, area, placed, name, x - ctx.measureText(name).width / 2 - 4, y, color, background);
         };
         for (const feature of terrain) {
           const {kind, name, label: point} = feature.properties;
-          if (point && (name === '한강' || (zoom >= 1 && kind !== 'bridge') || zoom >= 2)) {
+          if (point && ((zoom >= 1 && kind !== 'bridge') || zoom >= 2)) {
             if (kind !== 'road') labelPoint(name, point, ['water', 'stream'].includes(kind) ? '#28637a' : '#52613f',
               ['water', 'stream'].includes(kind) ? '#e0edf1' : '#f6f9ec');
           }
         }
         for (const district of districts) {
-          labelPoint(district.properties['자치구'], district.properties.center, '#46564c');
+          labelPoint(district.properties['자치구'], district.properties.center, '#435464');
         }
         ctx.restore();
       },
@@ -186,20 +215,20 @@
           const {x, y, options} = markers[index];
           ctx.beginPath();
           ctx.arc(x, y, options.radius + 3, 0, Math.PI * 2);
-          ctx.strokeStyle = '#19332c';
+          ctx.strokeStyle = '#142941';
           ctx.lineWidth = 2;
           ctx.stroke();
           const text = active.p;
           const left = x + options.radius + 8;
           const xLabel = left + ctx.measureText(text).width + 8 < area.right ?
             left : x - options.radius - 16 - ctx.measureText(text).width;
-          label(ctx, area, placed, text, xLabel, y, '#19332c');
+          label(ctx, area, placed, text, xLabel, y, '#142941');
         }
         for (const [i, place] of sorted.entries()) {
           if (placed.length >= (chart.width < 470 ? 6 : 12)) break;
           if (place === active || (zoom < 2 && !topNames.has(place.p)) || (chart.width < 470 && zoom === 0)) continue;
           const {x, y, options} = markers[i];
-          label(ctx, area, placed, place.p.replace(/ 관광특구$/, ''), x + options.radius + 5, y, '#19332c');
+          label(ctx, area, placed, place.p.replace(/ 관광특구$/, ''), x + options.radius + 5, y, '#142941');
         }
         ctx.restore();
         const pixelsPerKm = Math.abs(chart.scales.x.getPixelForValue(CENTER.x + 1 / (111.32 * LONGITUDE_RATIO)) -
@@ -212,7 +241,11 @@
       }
     };
 
-    const radius = c => 3.7 + 10.5 * Math.sqrt(Math.max(0, Number(c.raw?.place.max) || 0) / maxPopulation);
+    const radius = c => {
+      const compact = zoom === 0 && c.chart.width < 340;
+      const share = Math.sqrt(Math.max(0, Number(c.raw?.place.max) || 0) / maxPopulation);
+      return compact ? 2.8 + 8 * share : 3.7 + 10.5 * share;
+    };
     const initial = visibleBounds(canvas.parentNode.clientWidth, canvas.parentNode.clientHeight);
     const chart = new Chart(canvas, {
       type: 'scatter',
@@ -315,15 +348,17 @@
       event.preventDefault();
     });
 
-    Promise.allSettled([getFeatures('site/seoul_gu.geojson'), getFeatures('site/seoul-map-detail.geojson')]).then(([gu, detail]) => {
+    Promise.allSettled([getFeatures('site/seoul_gu.geojson'), getFeatures('site/seoul-map-detail.geojson?v=20261208-hangang')]).then(([gu, detail]) => {
       districts = gu.status === 'fulfilled' ? gu.value : [];
       for (const feature of districts) feature.properties.center = districtCenter(feature);
-      terrain = detail.status === 'fulfilled' ? detail.value : [];
+      const geography = detail.status === 'fulfilled' ? detail.value : [];
+      terrain = geography.filter(feature => feature.properties.kind !== 'han-label');
+      riverLabels = geography.filter(feature => feature.properties.kind === 'han-label').map(feature => feature.geometry.coordinates);
       if (!terrain.length) {
         document.querySelector('.map-credit').hidden = true;
         byId('mapHelp').append(' 지도 바탕의 상세 지형은 잠시 뒤 다시 확인해 주세요.');
       }
-      viewport.dataset.features = terrain.length;
+      viewport.dataset.features = geography.length;
       chart.draw();
     });
   }

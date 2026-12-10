@@ -49,6 +49,12 @@
     canvas.height = Math.round(height * size);
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    const styles = getComputedStyle(canvas);
+    const color = (token, fallback) => styles.getPropertyValue(token).trim() || fallback;
+    const primary = color('--teal', '#3b6b8d');
+    const selectedColor = color('--accent', '#9e4d2f');
+    const surface = color('--surface', '#fffefa');
+    const grid = color('--line', '#d5dce3');
     ctx.scale(size, size);
     const values = points.flatMap(point => point.value == null ? [] : [point.value]);
     if (!values.length) return;
@@ -72,10 +78,10 @@
     };
 
     ctx.font = '11px system-ui, sans-serif';
-    ctx.fillStyle = '#53696b';
+    ctx.fillStyle = color('--muted', '#505e6d');
     ctx.textAlign = 'right';
     for (let value = lo; value <= hi; value += step) {
-      stroke(left, y(value), right, y(value), '#dce8e5');
+      stroke(left, y(value), right, y(value), grid);
       ctx.fillText(axisValue(value), left - 5, y(value) + 4);
     }
     const labels = Math.max(2, Math.min(5, Math.floor(width / 78), points.length));
@@ -91,13 +97,13 @@
     for (let index = 1; index < points.length; index++) {
       const a = points[index - 1], b = points[index];
       if (a.value != null && b.value != null && !a.partial && !b.partial) {
-        stroke(x(index - 1), y(a.value), x(index), y(b.value), '#167478');
+        stroke(x(index - 1), y(a.value), x(index), y(b.value), primary);
       }
     }
     if (selected >= 0) {
       ctx.lineWidth = 1;
       ctx.setLineDash([4, 4]);
-      stroke(x(selected), top, x(selected), bottom, '#ab6724');
+      stroke(x(selected), top, x(selected), bottom, selectedColor);
       ctx.setLineDash([]);
     }
     points.forEach(({value, partial}, index) => {
@@ -105,11 +111,11 @@
       const chosen = index === selected;
       ctx.beginPath();
       ctx.arc(x(index), y(value), chosen ? 5 : partial ? 4 : 2.5, 0, 2 * Math.PI);
-      ctx.fillStyle = partial ? '#fffdf8' : chosen ? '#ab6724' : '#167478';
+      ctx.fillStyle = partial ? surface : chosen ? selectedColor : primary;
       ctx.fill();
       if (partial || chosen) {
         ctx.lineWidth = 1.5;
-        ctx.strokeStyle = chosen ? '#ab6724' : '#167478';
+        ctx.strokeStyle = chosen ? selectedColor : primary;
         ctx.stroke();
       }
     });
