@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-11",
+  "checked": "2026-12-12",
   "grid": {
-    "error": null,
+    "error": "제공처 응답 시간이 초과됐습니다.",
     "source": "https://data.seoul.go.kr/dataList/OA-22784/S/1/datasetView.do",
     "date": "2026-12-07",
     "csv": "data/morning-population/grid/2026-12-07.csv",
@@ -10,13 +10,13 @@
   "domestic": {
     "error": "일부 날짜의 자료는 제공처 응답 뒤 다시 확인합니다.",
     "source": "https://www.data.go.kr/data/15101972/openapi.do",
-    "date": "2026-11-11",
-    "csv": "data/morning-population/visitors/domestic/2026-11-11.csv"
+    "date": "2026-11-12",
+    "csv": "data/morning-population/visitors/domestic/2026-11-12.csv"
   },
   "foreign": {
     "error": "일부 날짜의 자료는 제공처 응답 뒤 다시 확인합니다.",
     "source": "https://www.data.go.kr/data/15101972/openapi.do",
-    "date": "2026-11-11",
-    "csv": "data/morning-population/visitors/foreign/2026-11-11.csv"
+    "date": "2026-11-12",
+    "csv": "data/morning-population/visitors/foreign/2026-11-12.csv"
   }
 }
