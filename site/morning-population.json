@@ -1,20 +1,20 @@
 {
-  "checked": "2026-12-13",
+  "checked": "2026-12-14",
   "grid": {
-    "error": null,
+    "error": "생활인구의 24시간 자료가 모두 들어오지 않았습니다.",
     "source": "https://data.seoul.go.kr/dataList/OA-22784/S/1/datasetView.do",
     "date": "2026-12-09",
     "csv": "data/morning-population/grid/2026-12-09.csv",
     "raw": "https://github.com/jinhaun/seoul-data/releases/download/grid-2026-12/seoul-grid-2026-12-09.zip"
   },
   "domestic": {
-    "error": null,
+    "error": "일부 날짜의 자료는 제공처 응답 뒤 다시 확인합니다.",
     "source": "https://www.data.go.kr/data/15101972/openapi.do",
     "date": "2026-11-13",
     "csv": "data/morning-population/visitors/domestic/2026-11-13.csv"
   },
   "foreign": {
-    "error": null,
+    "error": "일부 날짜의 자료는 제공처 응답 뒤 다시 확인합니다.",
     "source": "https://www.data.go.kr/data/15101972/openapi.do",
     "date": "2026-11-13",
     "csv": "data/morning-population/visitors/foreign/2026-11-13.csv"
