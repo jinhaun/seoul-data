@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-12",
+  "as_of": "2026-12-16",
   "items": [
     {
       "name": "애니메이션 주술회전전 회옥·옥절 / 시부야 사변",
@@ -680,6 +680,22 @@
       "automatic_source": "animate-hongdae",
       "verified_on": "2026-12-11",
       "source_item": "530"
+    },
+    {
+      "name": "마법소녀 마도카 마기카 벌룬 페어",
+      "theme": "animation",
+      "format": "매장 굿즈 페어",
+      "venue": "애니메이트 홍대점 · AK플라자 5층",
+      "address": "서울 마포구 양화로 188",
+      "lat": 37.5577392,
+      "lon": 126.9264917,
+      "start_date": "2026-12-19",
+      "end_date": "2027-01-03",
+      "source_name": "애니메이트 코리아",
+      "source_url": "https://www.animate-onlineshop.co.kr/board/view.php?bdId=event&sno=533",
+      "automatic_source": "animate-hongdae",
+      "verified_on": "2026-12-16",
+      "source_item": "533"
     }
   ]
 }
