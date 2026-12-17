@@ -1,11 +1,11 @@
 {
-  "checked": "2026-12-16",
+  "checked": "2026-12-17",
   "grid": {
     "error": null,
     "source": "https://data.seoul.go.kr/dataList/OA-22784/S/1/datasetView.do",
-    "date": "2026-12-12",
-    "csv": "data/morning-population/grid/2026-12-12.csv",
-    "raw": "https://github.com/jinhaun/seoul-data/releases/download/grid-2026-12/seoul-grid-2026-12-12.zip"
+    "date": "2026-12-13",
+    "csv": "data/morning-population/grid/2026-12-13.csv",
+    "raw": "https://github.com/jinhaun/seoul-data/releases/download/grid-2026-12/seoul-grid-2026-12-13.zip"
   },
   "domestic": {
     "error": "일부 날짜의 자료는 제공처 응답 뒤 다시 확인합니다.",
