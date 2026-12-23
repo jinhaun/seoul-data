@@ -1,11 +1,11 @@
 {
-  "checked": "2026-12-22",
+  "checked": "2026-12-23",
   "grid": {
-    "error": "제공처가 요청에 응답하지 않았습니다. 상태 503",
+    "error": null,
     "source": "https://data.seoul.go.kr/dataList/OA-22784/S/1/datasetView.do",
-    "date": "2026-12-17",
-    "csv": "data/morning-population/grid/2026-12-17.csv",
-    "raw": "https://github.com/jinhaun/seoul-data/releases/download/grid-2026-12/seoul-grid-2026-12-17.zip"
+    "date": "2026-12-19",
+    "csv": "data/morning-population/grid/2026-12-19.csv",
+    "raw": "https://github.com/jinhaun/seoul-data/releases/download/grid-2026-12/seoul-grid-2026-12-19.zip"
   },
   "domestic": {
     "error": "일부 날짜의 자료는 제공처 응답 뒤 다시 확인합니다.",
