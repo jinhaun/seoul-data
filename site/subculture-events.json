@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-21",
+  "as_of": "2026-12-24",
   "items": [
     {
       "name": "애니메이션 주술회전전 회옥·옥절 / 시부야 사변",
@@ -760,6 +760,70 @@
       "automatic_source": "animate-hongdae",
       "verified_on": "2026-12-21",
       "source_item": "534"
+    },
+    {
+      "name": "디즈니 | 딘토 팝업 스토어",
+      "theme": "animation",
+      "format": "애니·캐릭터 팝업",
+      "venue": "더현대 서울 지하2층 POP-UP@ICONIC",
+      "address": "서울 영등포구 여의대로 108",
+      "lat": 37.5258721,
+      "lon": 126.9284461,
+      "start_date": "2026-12-24",
+      "end_date": "2026-12-30",
+      "source_name": "더현대 서울",
+      "source_url": "https://thehyundaiseoul.ehyundai.com/issue-diary/a3bb5c9b-07c5-41a4-915a-7b72a5e16735",
+      "automatic_source": "hyundai-popup",
+      "verified_on": "2026-12-24",
+      "source_item": "17ddac5a-65bd-4592-ba63-b35065ab3414"
+    },
+    {
+      "name": "타몬 군 지금 어느 쪽?! 페어",
+      "theme": "animation",
+      "format": "매장 굿즈 페어",
+      "venue": "애니메이트 홍대점 · AK플라자 5층",
+      "address": "서울 마포구 양화로 188",
+      "lat": 37.5577392,
+      "lon": 126.9264917,
+      "start_date": "2026-12-24",
+      "end_date": "2027-01-17",
+      "source_name": "애니메이트 코리아",
+      "source_url": "https://www.animate-onlineshop.co.kr/board/view.php?bdId=event&sno=540",
+      "automatic_source": "animate-hongdae",
+      "verified_on": "2026-12-24",
+      "source_item": "540"
+    },
+    {
+      "name": "하이큐!! 비 갠 뒤의 하굣길 페어",
+      "theme": "animation",
+      "format": "매장 굿즈 페어",
+      "venue": "애니메이트 홍대점 · AK플라자 5층",
+      "address": "서울 마포구 양화로 188",
+      "lat": 37.5577392,
+      "lon": 126.9264917,
+      "start_date": "2026-12-24",
+      "end_date": "2027-01-17",
+      "source_name": "애니메이트 코리아",
+      "source_url": "https://www.animate-onlineshop.co.kr/board/view.php?bdId=event&sno=539",
+      "automatic_source": "animate-hongdae",
+      "verified_on": "2026-12-24",
+      "source_item": "539"
+    },
+    {
+      "name": "『이환』 2026 페어",
+      "theme": "games",
+      "format": "매장 굿즈 페어",
+      "venue": "애니메이트 홍대점 · AK플라자 5층",
+      "address": "서울 마포구 양화로 188",
+      "lat": 37.5577392,
+      "lon": 126.9264917,
+      "start_date": "2026-12-24",
+      "end_date": "2027-01-17",
+      "source_name": "애니메이트 코리아",
+      "source_url": "https://www.animate-onlineshop.co.kr/board/view.php?bdId=event&sno=538",
+      "automatic_source": "animate-hongdae",
+      "verified_on": "2026-12-24",
+      "source_item": "538"
     }
   ]
 }
