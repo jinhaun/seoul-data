@@ -106,3 +106,5 @@
 "2026-12-24 09:12","2026-12-24","김포 출발 실패: Exception calling ""GetResponse"" with ""0"" argument(s): ""The operation has timed out."" | 김포 도착 실패: Exception calling ""GetResponse"" with ""0"" argument(s): ""The operation has timed out."" | 인천 출발 실패: Exception calling ""GetResponse"" with ""0"" argument(s): ""The operation has timed out."" | 인천 도착 실패: Exception calling ""GetResponse"" with ""0"" argument(s): ""The operation has timed out."""
 "2026-12-25 09:03","2026-12-24","김포 출발 198편 | 김포 도착 199편 | 인천 출발 1013편 | 인천 도착 997편 | 저장: /home/runner/work/seoul-data/seoul-data/data/flights/2026-12/2026-12-24.csv"
 "2026-12-25 09:04","2026-12-25","김포 출발 196편 | 김포 도착 195편 | 인천 출발 1016편 | 인천 도착 1009편 | 저장: /home/runner/work/seoul-data/seoul-data/data/flights/2026-12/2026-12-25.csv"
+"2026-12-26 09:08","2026-12-25","김포 출발 196편 | 김포 도착 202편 | 인천 출발 1011편 | 인천 도착 995편 | 저장: /home/runner/work/seoul-data/seoul-data/data/flights/2026-12/2026-12-25.csv"
+"2026-12-26 09:08","2026-12-26","김포 출발 196편 | 김포 도착 195편 | 인천 출발 1032편 | 인천 도착 1017편 | 저장: /home/runner/work/seoul-data/seoul-data/data/flights/2026-12/2026-12-26.csv"
