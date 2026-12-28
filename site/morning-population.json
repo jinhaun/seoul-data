@@ -1,20 +1,20 @@
 {
-  "checked": "2026-12-27",
+  "checked": "2026-12-28",
   "grid": {
     "error": null,
     "source": "https://data.seoul.go.kr/dataList/OA-22784/S/1/datasetView.do",
-    "date": "2026-12-23",
-    "csv": "data/morning-population/grid/2026-12-23.csv",
-    "raw": "https://github.com/jinhaun/seoul-data/releases/download/grid-2026-12/seoul-grid-2026-12-23.zip"
+    "date": "2026-12-24",
+    "csv": "data/morning-population/grid/2026-12-24.csv",
+    "raw": "https://github.com/jinhaun/seoul-data/releases/download/grid-2026-12/seoul-grid-2026-12-24.zip"
   },
   "domestic": {
-    "error": "일부 날짜의 자료는 제공처 응답 뒤 다시 확인합니다.",
+    "error": "관광공사 조회가 거듭 실패했습니다. 서울시 · 제공처 응답 시간이 초과됐습니다.",
     "source": "https://www.data.go.kr/data/15101972/openapi.do",
     "date": "2026-11-27",
     "csv": "data/morning-population/visitors/domestic/2026-11-27.csv"
   },
   "foreign": {
-    "error": "일부 날짜의 자료는 제공처 응답 뒤 다시 확인합니다.",
+    "error": "관광공사 조회가 거듭 실패했습니다. 서울시 · 제공처 응답 시간이 초과됐습니다.",
     "source": "https://www.data.go.kr/data/15101972/openapi.do",
     "date": "2026-11-27",
     "csv": "data/morning-population/visitors/foreign/2026-11-27.csv"
